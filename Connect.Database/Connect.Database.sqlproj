@@ -6,7 +6,7 @@
     <Name>Connect.Database</Name>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectVersion>4.1</ProjectVersion>
-    <ProjectGuid>{46df9ead-2c0b-4018-9f91-5317b5b324f1}</ProjectGuid>
+    <ProjectGuid>{62ad3cfc-bd51-56ea-19de-21069215f8b7}</ProjectGuid>
     <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
     <OutputType>Database</OutputType>
     <RootPath>
