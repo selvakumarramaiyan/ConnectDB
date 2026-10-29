@@ -1,0 +1,28 @@
+﻿CREATE TABLE [dbo].[TBL_Zoho_Employee_Attendance] (
+    [UID]                 INT             IDENTITY (1, 1) NOT NULL,
+    [Employee_Id]         VARCHAR (50)    NOT NULL,
+    [Employee_Name]       VARCHAR (150)   NULL,
+    [UserID]              INT             NULL,
+    [Email_ID]            VARCHAR (150)   NULL,
+    [Reporting_To]        VARCHAR (150)   NULL,
+    [Department]          VARCHAR (100)   NULL,
+    [Designation]         VARCHAR (100)   NULL,
+    [Date]                DATE            NULL,
+    [First_In]            VARCHAR (20)    NULL,
+    [Last_Out]            VARCHAR (20)    NULL,
+    [Total_Hours]         VARCHAR (20)    NULL,
+    [Early_Entry]         VARCHAR (20)    NULL,
+    [Late_Entry]          VARCHAR (20)    NULL,
+    [Early_Exit]          VARCHAR (20)    NULL,
+    [Late_Exit]           VARCHAR (20)    NULL,
+    [Net_Hours]           VARCHAR (20)    NULL,
+    [Shift_Name]          VARCHAR (100)   NULL,
+    [Active]              INT             NULL,
+    [Total_Decimal_Hours] DECIMAL (18, 2) NULL,
+    [PA]                  INT             NULL,
+    [Practice_Area]       VARCHAR (100)   NULL,
+    [DOJ]                 DATE            NULL,
+    [ShiftType]           VARCHAR (50)    NULL,
+    CONSTRAINT [PK_Zoho_Employee_Attendance] PRIMARY KEY CLUSTERED ([UID] ASC)
+);
+

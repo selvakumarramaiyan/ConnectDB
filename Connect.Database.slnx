@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Connect.Database/Connect.Database.sqlproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

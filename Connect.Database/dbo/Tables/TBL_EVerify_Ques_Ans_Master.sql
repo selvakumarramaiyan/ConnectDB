@@ -1,0 +1,25 @@
+﻿CREATE TABLE [dbo].[TBL_EVerify_Ques_Ans_Master] (
+    [QID]          INT            IDENTITY (1, 1) NOT NULL,
+    [DepartmentID] INT            NULL,
+    [Department]   NVARCHAR (500) NULL,
+    [ModuleID]     INT            NULL,
+    [Module]       NVARCHAR (500) NULL,
+    [CourseID]     INT            NULL,
+    [Course]       NVARCHAR (500) NULL,
+    [Scenario]     NVARCHAR (500) NULL,
+    [CaseStudy]    NVARCHAR (MAX) NULL,
+    [Question]     NVARCHAR (MAX) NULL,
+    [TypeId]       INT            NULL,
+    [Option1]      NVARCHAR (500) NULL,
+    [Option2]      NVARCHAR (500) NULL,
+    [Option3]      NVARCHAR (500) NULL,
+    [Option4]      NVARCHAR (500) NULL,
+    [Ans1]         INT            NULL,
+    [Ans2]         INT            NULL,
+    [Ans3]         INT            NULL,
+    [Ans4]         INT            NULL,
+    [Explanation]  NVARCHAR (MAX) NULL,
+    [Active]       INT            NULL,
+    CONSTRAINT [PK_TBL_EVerify_Ques_Ans_Master] PRIMARY KEY CLUSTERED ([QID] ASC)
+);
+

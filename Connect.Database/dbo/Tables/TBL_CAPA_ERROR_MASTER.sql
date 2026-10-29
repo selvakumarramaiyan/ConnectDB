@@ -1,0 +1,21 @@
+﻿CREATE TABLE [dbo].[TBL_CAPA_ERROR_MASTER] (
+    [ErrorId]       INT            IDENTITY (1, 1) NOT NULL,
+    [ErrorName]     NVARCHAR (200) NOT NULL,
+    [ParentErrorId] INT            NULL,
+    [SortOrder]     INT            CONSTRAINT [DF_CAPA_ERROR_MASTER_SortOrder] DEFAULT ((0)) NOT NULL,
+    [Active]        BIT            CONSTRAINT [DF_CAPA_ERROR_MASTER_Active] DEFAULT ((1)) NOT NULL,
+    [CreatedDate]   DATETIME       CONSTRAINT [DF_CAPA_ERROR_MASTER_CreatedDate] DEFAULT (getdate()) NOT NULL,
+    PRIMARY KEY CLUSTERED ([ErrorId] ASC),
+    CONSTRAINT [FK_CAPA_ERROR_MASTER_PARENT] FOREIGN KEY ([ParentErrorId]) REFERENCES [dbo].[TBL_CAPA_ERROR_MASTER] ([ErrorId])
+);
+
+
+GO
+CREATE NONCLUSTERED INDEX [IX_CAPA_ERROR_PARENT_ACTIVE]
+    ON [dbo].[TBL_CAPA_ERROR_MASTER]([ParentErrorId] ASC, [Active] ASC);
+
+
+GO
+CREATE NONCLUSTERED INDEX [IX_CAPA_ERROR_MASTER_Parent_Active]
+    ON [dbo].[TBL_CAPA_ERROR_MASTER]([ParentErrorId] ASC, [Active] ASC, [SortOrder] ASC);
+

@@ -1,0 +1,26 @@
+﻿CREATE TABLE [dbo].[TBL_TDS_Question_Ans_Details] (
+    [Ansid]          INT            IDENTITY (1, 1) NOT NULL,
+    [QAId]           INT            NULL,
+    [UserId]         INT            NULL,
+    [ProcessName]    NVARCHAR (500) NULL,
+    [ProcessId]      INT            NULL,
+    [SubprocessName] NVARCHAR (500) NULL,
+    [SubProcessID]   INT            NULL,
+    [Description]    NVARCHAR (MAX) NULL,
+    [TypeId]         INT            NULL,
+    [Option1]        NVARCHAR (500) NULL,
+    [Option2]        NVARCHAR (500) NULL,
+    [Option3]        NVARCHAR (500) NULL,
+    [Option4]        NVARCHAR (500) NULL,
+    [Ans1]           INT            NULL,
+    [Ans2]           INT            NULL,
+    [Ans3]           INT            NULL,
+    [Ans4]           INT            NULL,
+    [EmpAns1]        INT            NULL,
+    [EmpAns2]        INT            NULL,
+    [EmpAns3]        INT            NULL,
+    [EmpAns4]        INT            NULL,
+    [FillAns]        NVARCHAR (500) NULL,
+    [Active]         INT            NULL
+);
+

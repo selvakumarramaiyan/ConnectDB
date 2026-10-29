@@ -1,0 +1,2 @@
+﻿CREATE PROCEDURE dbo.sp_SkillCheck_GetEligibleClients @EmployeeId INT AS BEGIN     SET NOCOUNT ON;     SELECT C.ClientId,C.ClientName     FROM dbo.vw_SkillCheck_Clients C     INNER JOIN dbo.vw_SkillCheck_EmployeeClientAssignment A ON A.ClientId=C.ClientId
+ AND A.EmployeeId=@EmployeeId AND A.Active=1     INNER JOIN dbo.Tbl_SkillCheck_EnabledClient E ON E.ClientId=C.ClientId AND E.Active=1     WHERE C.Active=1     ORDER BY C.ClientName; END

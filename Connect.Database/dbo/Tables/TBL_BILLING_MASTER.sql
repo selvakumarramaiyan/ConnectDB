@@ -1,0 +1,28 @@
+﻿CREATE TABLE [dbo].[TBL_BILLING_MASTER] (
+    [FileId]      INT            IDENTITY (1, 1) NOT NULL,
+    [ClientID]    INT            NULL,
+    [ClientName]  NVARCHAR (MAX) NULL,
+    [FileName]    NVARCHAR (200) NULL,
+    [FilePath]    NVARCHAR (300) NULL,
+    [BillMonth]   INT            NULL,
+    [BillYear]    INT            NULL,
+    [Type]        NVARCHAR (200) NULL,
+    [InvoiceNo]   NVARCHAR (500) NULL,
+    [Desc1]       NVARCHAR (MAX) NULL,
+    [Account]     NVARCHAR (MAX) NULL,
+    [Split]       NVARCHAR (MAX) NULL,
+    [Amount]      REAL           NULL,
+    [Month]       NVARCHAR (MAX) NULL,
+    [Category]    NVARCHAR (MAX) NULL,
+    [Process]     NVARCHAR (MAX) NULL,
+    [BillType]    NVARCHAR (MAX) NULL,
+    [FTE]         REAL           NULL,
+    [Hours]       REAL           NULL,
+    [Status]      INT            NULL,
+    [FileDate]    NVARCHAR (50)  NULL,
+    [CreatedDate] NVARCHAR (100) NULL,
+    [CreatedBy]   NVARCHAR (50)  NULL,
+    [Active]      INT            NULL,
+    CONSTRAINT [PK_TBL_BILLING_MASTER] PRIMARY KEY CLUSTERED ([FileId] ASC)
+);
+

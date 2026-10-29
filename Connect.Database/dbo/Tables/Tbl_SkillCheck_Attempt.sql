@@ -1,0 +1,25 @@
+﻿CREATE TABLE [dbo].[Tbl_SkillCheck_Attempt] (
+    [AttemptId]       BIGINT        IDENTITY (1, 1) NOT NULL,
+    [CycleId]         BIGINT        NOT NULL,
+    [EmployeeId]      INT           NOT NULL,
+    [AttemptNumber]   TINYINT       NOT NULL,
+    [StartTime]       DATETIME2 (0) NOT NULL,
+    [EndTime]         DATETIME2 (0) NULL,
+    [DurationMinutes] INT           CONSTRAINT [DF_SkillCheck_Attempt_Duration] DEFAULT ((20)) NOT NULL,
+    [Score]           INT           CONSTRAINT [DF_SkillCheck_Attempt_Score] DEFAULT ((0)) NOT NULL,
+    [CorrectCount]    INT           CONSTRAINT [DF_SkillCheck_Attempt_Correct] DEFAULT ((0)) NOT NULL,
+    [IncorrectCount]  INT           CONSTRAINT [DF_SkillCheck_Attempt_Incorrect] DEFAULT ((0)) NOT NULL,
+    [UnansweredCount] INT           CONSTRAINT [DF_SkillCheck_Attempt_Unanswered] DEFAULT ((20)) NOT NULL,
+    [Status]          VARCHAR (30)  CONSTRAINT [DF_SkillCheck_Attempt_Status] DEFAULT ('IN_PROGRESS') NOT NULL,
+    [Result]          VARCHAR (10)  NULL,
+    [SubmissionType]  VARCHAR (30)  NULL,
+    [ViolationType]   VARCHAR (100) NULL,
+    [CurrentSequence] INT           CONSTRAINT [DF_SkillCheck_Attempt_CurrentSequence] DEFAULT ((1)) NOT NULL,
+    [CreatedDate]     DATETIME2 (0) CONSTRAINT [DF_SkillCheck_Attempt_Created] DEFAULT (sysdatetime()) NOT NULL,
+    [ModifiedDate]    DATETIME2 (0) NULL,
+    CONSTRAINT [PK_SkillCheck_Attempt] PRIMARY KEY CLUSTERED ([AttemptId] ASC),
+    CONSTRAINT [CK_SkillCheck_Attempt_Number] CHECK ([AttemptNumber]>=(1) AND [AttemptNumber]<=(3)),
+    CONSTRAINT [FK_SkillCheck_Attempt_Cycle] FOREIGN KEY ([CycleId]) REFERENCES [dbo].[Tbl_SkillCheck_AssessmentCycle] ([CycleId]),
+    CONSTRAINT [UQ_SkillCheck_Attempt] UNIQUE NONCLUSTERED ([CycleId] ASC, [AttemptNumber] ASC)
+);
+

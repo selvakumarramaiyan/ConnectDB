@@ -1,0 +1,2 @@
+﻿CREATE PROCEDURE dbo.sp_SkillCheck_GetProcesses @EmployeeId INT,@ClientId INT AS BEGIN     SET NOCOUNT ON;     IF NOT EXISTS(SELECT 1 FROM dbo.vw_SkillCheck_EmployeeClientAssignment WHERE EmployeeId=@EmployeeId AND ClientId=@ClientId AND Active=1)        
+ RETURN;     SELECT P.ProcessId,P.ProcessName     FROM dbo.vw_SkillCheck_Processes P     WHERE P.ClientId=@ClientId AND P.Active=1     ORDER BY P.ProcessName; END

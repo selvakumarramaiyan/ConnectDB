@@ -1,0 +1,294 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <Name>Connect.Database</Name>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectVersion>4.1</ProjectVersion>
+    <ProjectGuid>{46df9ead-2c0b-4018-9f91-5317b5b324f1}</ProjectGuid>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <OutputType>Database</OutputType>
+    <RootPath>
+    </RootPath>
+    <RootNamespace>Connect.Database</RootNamespace>
+    <AssemblyName>Connect.Database</AssemblyName>
+    <ModelCollation>1033, CI</ModelCollation>
+    <DefaultFileStructure>BySchemaAndSchemaType</DefaultFileStructure>
+    <DeployToDatabase>True</DeployToDatabase>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <TargetLanguage>CS</TargetLanguage>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <SqlServerVerification>False</SqlServerVerification>
+    <IncludeCompositeObjects>True</IncludeCompositeObjects>
+    <TargetDatabaseSet>True</TargetDatabaseSet>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <OutputPath>bin\Release\</OutputPath>
+    <BuildScriptName>$(MSBuildProjectName).sql</BuildScriptName>
+    <TreatWarningsAsErrors>False</TreatWarningsAsErrors>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <DefineDebug>false</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <OutputPath>bin\Debug\</OutputPath>
+    <BuildScriptName>$(MSBuildProjectName).sql</BuildScriptName>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <DefineDebug>true</DefineDebug>
+    <DefineTrace>true</DefineTrace>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">11.0</VisualStudioVersion>
+    <!-- Default to the v11.0 targets path if the targets file for the current VS version is not found -->
+    <SSDTExists Condition="Exists('$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets')">True</SSDTExists>
+    <VisualStudioVersion Condition="'$(SSDTExists)' == ''">11.0</VisualStudioVersion>
+  </PropertyGroup>
+  <Import Condition="'$(SQLDBExtensionsRefPath)' != ''" Project="$(SQLDBExtensionsRefPath)\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
+  <Import Condition="'$(SQLDBExtensionsRefPath)' == ''" Project="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\SSDT\Microsoft.Data.Tools.Schema.SqlTasks.targets" />
+  <ItemGroup>
+    <Folder Include="Properties" />
+    <Folder Include="dbo\" />
+    <Folder Include="dbo\Tables\" />
+    <Folder Include="dbo\Views\" />
+    <Folder Include="dbo\Functions\" />
+    <Folder Include="dbo\Stored Procedures\" />
+    <Folder Include="dbo\User Defined Types\" />
+    <Folder Include="Security\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
+    <Build Include="dbo\Tables\TBL_Video_Gallery.sql" />
+    <Build Include="dbo\Tables\TBL_Users_TimeSpend.sql" />
+    <Build Include="dbo\Tables\TBL_USERS_MASTERS.sql" />
+    <Build Include="dbo\Tables\TBL_User_Subprocess_Video_Library.sql" />
+    <Build Include="dbo\Tables\TBL_User_Process_Video_Library.sql" />
+    <Build Include="dbo\Tables\TBL_USER_PROCESS_ASSIGN.sql" />
+    <Build Include="dbo\Tables\TBL_User_Module_Request.sql" />
+    <Build Include="dbo\Tables\TBL_USER_LMS_ASSIGN.sql" />
+    <Build Include="dbo\Tables\TBL_USER_CLIENT_ASSIGN_AVAILABILITY.sql" />
+    <Build Include="dbo\Tables\TBL_USER_CLIENT_ASSIGN.sql" />
+    <Build Include="dbo\Tables\TBL_TICKETS.sql" />
+    <Build Include="dbo\Tables\TBL_TDS_Video_Completion.sql" />
+    <Build Include="dbo\Tables\TBL_TDS_Result_Details.sql" />
+    <Build Include="dbo\Tables\TBL_TDS_Question_Ans_Master.sql" />
+    <Build Include="dbo\Tables\TBL_TDS_Question_Ans_Details.sql" />
+    <Build Include="dbo\Tables\TBL_TDS_Menulists_Users.sql" />
+    <Build Include="dbo\Tables\TBL_TDS_Menulists_Master.sql" />
+    <Build Include="dbo\Tables\TBL_Subprocess_Video_Library.sql" />
+    <Build Include="dbo\Tables\TBL_STATUS_DETAILS.sql" />
+    <Build Include="dbo\Tables\TBL_SOW.sql" />
+    <Build Include="dbo\Tables\TBL_SOP_Info.sql" />
+    <Build Include="dbo\Tables\TBL_SOP.sql" />
+    <Build Include="dbo\Tables\Tbl_SoftSkills_Download_Info.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_UserQuestion.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_ThirdAttemptApproval.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_QuestionMaster.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_HolidayCalendar.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_EnabledClient.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_AuditLog.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_Attempt.sql" />
+    <Build Include="dbo\Tables\Tbl_SkillCheck_AssessmentCycle.sql" />
+    <Build Include="dbo\Tables\TBL_Skill_Check_Master.sql" />
+    <Build Include="dbo\Tables\TBL_Security_Result_Details.sql" />
+    <Build Include="dbo\Tables\TBL_Security_Ques_Ans_Master.sql" />
+    <Build Include="dbo\Tables\TBL_Security_Ques_Ans_Details.sql" />
+    <Build Include="dbo\Tables\TBL_Security_Protocol_Users.sql" />
+    <Build Include="dbo\Tables\TBL_Security_Protocol_Master.sql" />
+    <Build Include="dbo\Tables\TBL_SEARCH_DETAILS.sql" />
+    <Build Include="dbo\Tables\TBL_ROLETYPES.sql" />
+    <Build Include="dbo\Tables\TBL_Result_Details_History.sql" />
+    <Build Include="dbo\Tables\TBL_Result_Details.sql" />
+    <Build Include="dbo\Tables\TBL_Reporting_Manager_Master.sql" />
+    <Build Include="dbo\Tables\Tbl_RefreshToken.sql" />
+    <Build Include="dbo\Tables\TBL_Question_Ans_Master.sql" />
+    <Build Include="dbo\Tables\TBL_Question_Ans_Details.sql" />
+    <Build Include="dbo\Tables\tbl_PRS_Details.sql" />
+    <Build Include="dbo\Tables\tbl_PRS_BDM.sql" />
+    <Build Include="dbo\Tables\tbl_PRS_Assigned_By.sql" />
+    <Build Include="dbo\Tables\tbl_PRS_Agency.sql" />
+    <Build Include="dbo\Tables\TBL_PRODUCTION_HISTORY.sql" />
+    <Build Include="dbo\Tables\TBL_PRODUCTION.sql" />
+    <Build Include="dbo\Tables\TBL_Process_Video_Library.sql" />
+    <Build Include="dbo\Tables\TBL_Process_TermDate.sql" />
+    <Build Include="dbo\Tables\TBL_Process_Subprocess_Master.sql" />
+    <Build Include="dbo\Tables\TBL_PreDomain_Result_Details.sql" />
+    <Build Include="dbo\Tables\TBL_Predomain_Question_Ans_Master.sql" />
+    <Build Include="dbo\Tables\TBL_Predomain_Question_Ans_Details.sql" />
+    <Build Include="dbo\Tables\TBL_PRACTICE_AREA_MASTER.sql" />
+    <Build Include="dbo\Tables\TBL_POSH_Result_Details.sql" />
+    <Build Include="dbo\Tables\TBL_POSH_Ques_Ans_Users.sql" />
+    <Build Include="dbo\Tables\TBL_POSH_Ques_Ans_Master.sql" />
+    <Build Include="dbo\Tables\TBL_Password_RetrievalLog.sql" />
+    <Build Include="dbo\Tables\TBL_Notification_Updates_Security_Pro.sql" />
+    <Build Include="dbo\Tables\TBL_Notification_Updates.sql" />
+    <Build Include="dbo\Tables\TBL_MSA.sql" />
+    <Build Include="dbo\Tables\Tbl_MfaChallenge_Dig.sql" />
+    <Build Include="dbo\Tables\Tbl_Login_History.sql" />
+    <Build Include="dbo\Tables\TBL_LMS_ProcessUpdates.sql" />
+    <Build Include="dbo\Tables\TBL_LMS_ProcessUpdateImages.sql" />
+    <Build Include="dbo\Tables\TBL_LMS_ProcessUpdate_Acknowledgement.sql" />
+    <Build Include="dbo\Tables\TBL_LMS_MenuLists_Users.sql" />
+    <Build Include="dbo\Tables\TBL_LMS_MenuLists_Master.sql" />
+    <Build Include="dbo\Tables\TBL_LMS_Mail_History.sql" />
+    <Build Include="dbo\Tables\TBL_LastCourse_Status_Forreport.sql" />
+    <Build Include="dbo\Tables\TBL_Hours_Availability.sql" />
+    <Build Include="dbo\Tables\TBL_FILE_ATTACH.sql" />
+    <Build Include="dbo\Tables\TBL_EVerify_Ques_Ans_Users.sql" />
+    <Build Include="dbo\Tables\TBL_EVerify_Ques_Ans_Master.sql" />
+    <Build Include="dbo\Tables\TBL_EE_Performance_Score.sql" />
+    <Build Include="dbo\Tables\Tbl_Deleted_Production.sql" />
+    <Build Include="dbo\Tables\TBL_Dashboard1.sql" />
+    <Build Include="dbo\Tables\TBL_Dashboard_Total_Time.sql" />
+    <Build Include="dbo\Tables\TBL_Dashboard_Emp_Req_Process.sql" />
+    <Build Include="dbo\Tables\TBL_Dashboard_AvgTime.sql" />
+    <Build Include="dbo\Tables\TBL_CourseProgress_Count.sql" />
+    <Build Include="dbo\Tables\TBL_Connect_OtherDocs.sql" />
+    <Build Include="dbo\Tables\TBL_CLIENT_DETAILS_LIST.sql" />
+    <Build Include="dbo\Tables\TBL_Client_Contact.sql" />
+    <Build Include="dbo\Tables\TBL_CLIENT_COMPILED.sql" />
+    <Build Include="dbo\Tables\TBL_CAPA_TASK_TYPE_MASTER.sql" />
+    <Build Include="dbo\Tables\TBL_CAPA_LOG.sql" />
+    <Build Include="dbo\Tables\TBL_CAPA_ERROR_MASTER.sql" />
+    <Build Include="dbo\Tables\Tbl_CalenderEvent.sql" />
+    <Build Include="dbo\Tables\TBL_BILLING_MASTER.sql" />
+    <Build Include="dbo\Tables\TBL_BILLING_DETAILS.sql" />
+    <Build Include="dbo\Tables\TBL_Attendance_History.sql" />
+    <Build Include="dbo\Tables\TBL_Activity_Master.sql" />
+    <Build Include="dbo\Tables\AuthTokens.sql" />
+    <Build Include="dbo\Views\vw_SkillCheck_SubProcesses.sql" />
+    <Build Include="dbo\Views\vw_SkillCheck_Processes.sql" />
+    <Build Include="dbo\Views\vw_SkillCheck_Employees.sql" />
+    <Build Include="dbo\Views\vw_SkillCheck_EmployeeHierarchy.sql" />
+    <Build Include="dbo\Views\vw_SkillCheck_EmployeeClientAssignment.sql" />
+    <Build Include="dbo\Views\vw_SkillCheck_Clients.sql" />
+    <Build Include="dbo\Functions\SplitString_New.sql" />
+    <Build Include="dbo\Functions\SplitString.sql" />
+    <Build Include="dbo\Functions\fn_CountWeekDays.sql" />
+    <Build Include="dbo\Stored Procedures\usp_GetProcessorReport.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_Update.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_Report.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_Insert_Automatic.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_Insert.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_GetTotalCount.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_GetNotifications.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_GetById.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_GetAll.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_Delete.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPALog_CheckAccess.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPA_ErrorSubCategory_GetByCategoryId.sql" />
+    <Build Include="dbo\Stored Procedures\usp_CAPA_ErrorCategory_GetAll.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Utilization_Report.sql" />
+    <Build Include="dbo\Stored Procedures\SP_User_Module_Request.sql" />
+    <Build Include="dbo\Stored Procedures\SP_User_Client_Update.sql" />
+    <Build Include="dbo\Stored Procedures\SP_User_Client_Assign.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Video_Time.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_User_Module_Request.sql" />
+    <Build Include="dbo\Stored Procedures\SP_UPDATE_USER_MASTER.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Total_Time.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Test_Time.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_TDS_MenuLists_Users.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Subprocess_In_SP_Add.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Result_To_User.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_QuesAns_Master.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Production_Audit.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Process.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_PreDomain_Result.sql" />
+    <Build Include="dbo\Stored Procedures\SP_UPDATE_CLIENT_DETAILS.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Update_Client_Contact.sql" />
+    <Build Include="dbo\Stored Procedures\SP_TBL_PRS_DETAILS.sql" />
+    <Build Include="dbo\Stored Procedures\SP_TBL_PRODUCTION_DETAILS_SPLI.sql" />
+    <Build Include="dbo\Stored Procedures\SP_TBL_PRODUCTION_DETAILS.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Store_Video_Time.sql" />
+    <Build Include="dbo\Stored Procedures\SP_SPLI_PRODUCTION_DETAILS_UPLOAD_WITH_AUDIT.sql" />
+    <Build Include="dbo\Stored Procedures\sp_SkillCheck_GetSubProcesses.sql" />
+    <Build Include="dbo\Stored Procedures\sp_SkillCheck_GetProcesses.sql" />
+    <Build Include="dbo\Stored Procedures\sp_SkillCheck_GetEligibleClients.sql" />
+    <Build Include="dbo\Stored Procedures\SP_SaveRefreshToken_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\SP_RotateRefreshToken_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\SP_PRS_QC_DETAILS.sql" />
+    <Build Include="dbo\Stored Procedures\SP_MIS_Report.sql" />
+    <Build Include="dbo\Stored Procedures\SP_ManageRefreshToken_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_UpdateProcessImageOrder.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_SendProcessUpdate.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_SaveProcessUpdateDraft.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_GetProcessUpdates_Employee.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_GetProcessUpdates_Admin.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_GetProcessUpdateImages.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_GetProcessUpdate_ById.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_GetPendingProcessUpdateCount.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_AddProcessUpdateImage.sql" />
+    <Build Include="dbo\Stored Procedures\SP_LMS_AcknowledgeProcessUpdate.sql" />
+    <Build Include="dbo\Stored Procedures\SP_InsertPasswordRetrievalLog_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_SOP.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_Security_Result.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_Rework_Production.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_Production_History.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_POSH_Result.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_LMS_Mail_History.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_LastCourse_Status_Forreport.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Insert_Attendance_History.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Ins_Result_Details_History.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Ins_NewRow_ToEnableVideo.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Ins_LMS_MailHistory_ToModuleRequest.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Ins_LMS_MailHistory_ToModuleApproved.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Ins_Department_Security_Protocol_Master.sql" />
+    <Build Include="dbo\Stored Procedures\sp_GetUserTimeSpendDetails.sql" />
+    <Build Include="dbo\Stored Procedures\SP_GetRefreshTokenByHash_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\sp_GetActiveUsers.sql" />
+    <Build Include="dbo\Stored Procedures\SP_GetActiveUser_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_TDS_MenuLists_Master.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_MenuLists_Users_Security.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_MenuLists_Users.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_MenuLists_Master_Security.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_MenuLists_Master.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_MenuList_Skill_Check.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Get_Client_Lists_ByUserId.sql" />
+    <Build Include="dbo\Stored Procedures\sp_FILE_ATTACH.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Consolidated_Report_In_SPLI.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Consolidated_Report.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Client_Profile_Report.sql" />
+    <Build Include="dbo\Stored Procedures\sp_CheckLoginCredinitals.sql" />
+    <Build Include="dbo\Stored Procedures\sp_BulkUploadProduction_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\sp_Billing_Details.sql" />
+    <Build Include="dbo\Stored Procedures\SP_ApplySecurityProtocolLoginCheck_Dig.sql" />
+    <Build Include="dbo\Stored Procedures\SP_AddOrUpdate_SOP.sql" />
+    <Build Include="dbo\Stored Procedures\SP_AddOrUpdate_Activity_Master.sql" />
+    <Build Include="dbo\Stored Procedures\SP_ADD_USER_MASTER.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Subprocess_In_SP_Add.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_SOW.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Result_To_User.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Process_TermDate.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Process_InTDS.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Process_In_Sec.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Process_Connect.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Process.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_OtherDocs.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_MSA.sql" />
+    <Build Include="dbo\Stored Procedures\SP_ADD_CLIENT_DETAILS.sql" />
+    <Build Include="dbo\Stored Procedures\SP_Add_Client_Contact.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_Utilization_PRS_USA.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_Total_Process_Time_PRS_USA.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_FTE.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_Emp_Req_by_Process_PRS_USA.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_CostSavings_PRS_USA.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_CostSavings.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_Chart.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_AvgTimetoProcess_PRS_USA.sql" />
+    <Build Include="dbo\Stored Procedures\Get_DataTable_Activity_USA_PRS.sql" />
+    <Build Include="dbo\Stored Procedures\Common_Dashaboard_SP.sql" />
+    <Build Include="dbo\User Defined Types\UserClientAvailabilityType.sql" />
+    <Build Include="dbo\User Defined Types\UDT_ProductionUpload_Dig.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Connect.PROD.publish.xml" />
+  </ItemGroup>
+</Project>

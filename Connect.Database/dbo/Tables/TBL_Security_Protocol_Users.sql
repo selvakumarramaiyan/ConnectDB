@@ -1,0 +1,26 @@
+﻿CREATE TABLE [dbo].[TBL_Security_Protocol_Users] (
+    [UId]                 INT            IDENTITY (1, 1) NOT NULL,
+    [VId]                 INT            NULL,
+    [UserId]              INT            NULL,
+    [EmpId]               NVARCHAR (20)  NULL,
+    [Training]            NVARCHAR (100) NULL,
+    [Path]                NVARCHAR (500) NULL,
+    [VideoId]             NVARCHAR (100) NULL,
+    [VFlag]               INT            NULL,
+    [OrderId]             INT            NULL,
+    [ModuleId]            INT            NULL,
+    [ParentId]            INT            NULL,
+    [Description]         NVARCHAR (MAX) NULL,
+    [IsMail]              INT            NULL,
+    [InitialAssignedDate] DATE           NULL,
+    [NextRefresherDate]   DATE           NULL,
+    [DueDate]             DATE           NULL,
+    [DueDateInfo]         NVARCHAR (50)  NULL,
+    [LastCompletedDate]   DATE           NULL,
+    [IsAppLocked]         BIT            NULL,
+    [IsRefresherRequired] BIT            NULL,
+    [Active]              INT            NULL,
+    [IsCompleted]         INT            NULL,
+    CONSTRAINT [PK_TBL_Security_Protocol_Users] PRIMARY KEY CLUSTERED ([UId] ASC)
+);
+
