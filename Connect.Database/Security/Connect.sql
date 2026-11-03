@@ -1,0 +1,3 @@
+﻿CREATE SCHEMA [Connect]
+    AUTHORIZATION [dbo];
+
