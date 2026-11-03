@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE [dbo].[SP_GetActiveUser_Dig]
+﻿CREATE   PROCEDURE [Conn].[SP_GetActiveUser_Dig]
     @Username VARCHAR(MAX) = NULL,
     @Email VARCHAR(MAX) = NULL,
     @UserId INT = NULL
@@ -22,7 +22,7 @@ BEGIN
         Phone,
         CountryCode,
         Active
-    FROM [dbo].[TBL_USERS_MASTERS]
+    FROM [Conn].[TBL_USERS_MASTERS]
     WHERE [Active] = 1
       AND
       (

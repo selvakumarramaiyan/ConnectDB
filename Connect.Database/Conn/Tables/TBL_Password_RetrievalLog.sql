@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Password_RetrievalLog] (
+﻿CREATE TABLE [Conn].[TBL_Password_RetrievalLog] (
     [ID]                INT            IDENTITY (1, 1) NOT NULL,
     [EmailID]           NVARCHAR (250) NOT NULL,
     [GivenPassword]     NVARCHAR (250) NOT NULL,

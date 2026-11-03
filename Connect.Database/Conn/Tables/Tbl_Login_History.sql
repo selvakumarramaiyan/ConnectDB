@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[Tbl_Login_History] (
+﻿CREATE TABLE [Conn].[Tbl_Login_History] (
     [Lid]            INT            IDENTITY (1, 1) NOT NULL,
     [Userid]         INT            NULL,
     [Username]       NVARCHAR (50)  NULL,

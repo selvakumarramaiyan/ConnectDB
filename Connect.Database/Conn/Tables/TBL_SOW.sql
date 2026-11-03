@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_SOW] (
+﻿CREATE TABLE [Conn].[TBL_SOW] (
     [SOWID]         INT            IDENTITY (1, 1) NOT NULL,
     [CID]           INT            NULL,
     [Client]        NVARCHAR (500) NULL,

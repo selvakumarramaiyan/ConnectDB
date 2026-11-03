@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE dbo.SP_User_Client_Assign
+﻿CREATE   PROCEDURE [Conn].SP_User_Client_Assign
 (
     @UserID INT = NULL,
     @ClientID NVARCHAR(700) = NULL,

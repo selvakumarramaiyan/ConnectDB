@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_CLIENT_DETAILS_LIST] (
+﻿CREATE TABLE [Conn].[TBL_CLIENT_DETAILS_LIST] (
     [ClientId]            INT            IDENTITY (1, 1) NOT NULL,
     [ClientName]          NVARCHAR (MAX) NULL,
     [Industry]            NVARCHAR (500) NULL,
@@ -29,5 +29,5 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IX_CLIENT_ClientID]
-    ON [dbo].[TBL_CLIENT_DETAILS_LIST]([ClientId] ASC);
+    ON [Conn].[TBL_CLIENT_DETAILS_LIST]([ClientId] ASC);
 

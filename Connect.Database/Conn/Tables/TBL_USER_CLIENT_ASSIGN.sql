@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_USER_CLIENT_ASSIGN] (
+﻿CREATE TABLE [Conn].[TBL_USER_CLIENT_ASSIGN] (
     [CID]         INT           IDENTITY (1, 1) NOT NULL,
     [UserID]      INT           NULL,
     [ClientID]    VARCHAR (MAX) NULL,

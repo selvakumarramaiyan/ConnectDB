@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Reporting_Manager_Master] (
+﻿CREATE TABLE [Conn].[TBL_Reporting_Manager_Master] (
     [UID]               INT IDENTITY (1, 1) NOT NULL,
     [UserID]            INT NULL,
     [Reporting_manager] INT NULL,

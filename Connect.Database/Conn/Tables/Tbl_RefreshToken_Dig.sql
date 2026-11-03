@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[Tbl_RefreshToken] (
+﻿CREATE TABLE [Conn].[Tbl_RefreshToken_Dig] (
     [RefreshTokenId]      BIGINT    IDENTITY (1, 1) NOT NULL,
     [UserId]              INT       NOT NULL,
     [TokenHash]           CHAR (64) NOT NULL,
@@ -14,5 +14,5 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IX_RefreshToken_UserId]
-    ON [dbo].[Tbl_RefreshToken]([UserId] ASC);
+    ON [Conn].[Tbl_RefreshToken_Dig]([UserId] ASC);
 

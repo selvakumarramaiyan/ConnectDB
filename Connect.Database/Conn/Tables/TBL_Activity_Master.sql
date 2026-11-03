@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Activity_Master] (
+﻿CREATE TABLE [Conn].[TBL_Activity_Master] (
     [AId]              INT           IDENTITY (1, 1) NOT NULL,
     [CID]              INT           NULL,
     [PID]              INT           NULL,
@@ -30,11 +30,11 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IX_ACTIVITY_CID_SPID_ACTIVE]
-    ON [dbo].[TBL_Activity_Master]([CID] ASC, [SPID] ASC, [Active] ASC)
+    ON [Conn].[TBL_Activity_Master]([CID] ASC, [SPID] ASC, [Active] ASC)
     INCLUDE([ActivityId], [ActivityName]);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IX_ACTIVITY_ActivityID]
-    ON [dbo].[TBL_Activity_Master]([ActivityId] ASC);
+    ON [Conn].[TBL_Activity_Master]([ActivityId] ASC);
 

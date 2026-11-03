@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE [dbo].[SP_GetRefreshTokenByHash_Dig]
+﻿CREATE   PROCEDURE [Conn].[SP_GetRefreshTokenByHash_Dig]
     @TokenHash CHAR(64)
 AS
 BEGIN
@@ -10,6 +10,6 @@ BEGIN
         TokenHash,
         ExpiresAt,
         RevokedAt
-    FROM dbo.TBL_RefreshToken
+    FROM Conn.TBL_RefreshToken_Dig
     WHERE TokenHash = @TokenHash;
 END;

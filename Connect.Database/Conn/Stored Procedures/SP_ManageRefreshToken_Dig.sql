@@ -1,5 +1,5 @@
 ﻿
-CREATE   PROCEDURE dbo.SP_ManageRefreshToken_Dig
+CREATE   PROCEDURE [Conn].[SP_ManageRefreshToken_Dig]
     @Action        VARCHAR(10),          -- 'SAVE' | 'ROTATE' | 'LOGOUT'
     @UserId        INT,
     @TokenHash     CHAR(64),             -- SAVE: new token | ROTATE: old token | LOGOUT: token to revoke
@@ -32,7 +32,7 @@ BEGIN
             IF @ExpiresAt IS NULL OR @ExpiresAt <= GETDATE()
                 THROW 50003, 'Refresh token expiry must be in the future.', 1;
 
-            INSERT INTO dbo.Tbl_RefreshToken (UserId, TokenHash, ExpiresAt)
+            INSERT INTO Conn.Tbl_RefreshToken_Dig (UserId, TokenHash, ExpiresAt)
             VALUES (@UserId, @TokenHash, @ExpiresAt);
 
             SELECT CAST(1 AS BIT) AS Success;
@@ -52,7 +52,7 @@ BEGIN
 
             BEGIN TRANSACTION;
 
-            UPDATE dbo.Tbl_RefreshToken
+            UPDATE Conn.Tbl_RefreshToken_Dig
             SET RevokedAt           = GETDATE(),
                 LastActivityAt      = GETDATE(),
                 ReplacedByTokenHash = @NewTokenHash
@@ -68,7 +68,7 @@ BEGIN
                 RETURN;
             END;
 
-            INSERT INTO dbo.Tbl_RefreshToken (UserId, TokenHash, ExpiresAt)
+            INSERT INTO Conn.Tbl_RefreshToken_Dig (UserId, TokenHash, ExpiresAt)
             VALUES (@UserId, @NewTokenHash, @ExpiresAt);
 
             COMMIT TRANSACTION;
@@ -82,7 +82,7 @@ BEGIN
         ---------------------------------------------------------------
         IF @Action = 'LOGOUT'
         BEGIN
-            UPDATE dbo.Tbl_RefreshToken
+            UPDATE Conn.Tbl_RefreshToken_Dig
             SET RevokedAt      = GETDATE(),
                 LastActivityAt = GETDATE()
             WHERE TokenHash = @TokenHash
