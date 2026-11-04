@@ -1,0 +1,17 @@
+﻿CREATE TABLE [Conn].[TBL_Client_Contact] (
+    [CCID]          INT            IDENTITY (1, 1) NOT NULL,
+    [ClientID]      INT            NULL,
+    [ContactName]   NVARCHAR (500) NOT NULL,
+    [Designation]   NVARCHAR (400) NULL,
+    [ContactNumber] NVARCHAR (20)  NULL,
+    [EmailID]       NVARCHAR (150) NULL,
+    [CreatedDate]   DATE           NULL,
+    [CreatedByID]   INT            NULL,
+    [CreatedByName] NVARCHAR (500) NULL,
+    [UpdatedDate]   DATE           NULL,
+    [UpdatedByID]   INT            NULL,
+    [UpdatedByName] NVARCHAR (500) NULL,
+    [Active]        INT            NULL,
+    CONSTRAINT [PK__TBL_Clie__A9561A421E38E7DF] PRIMARY KEY CLUSTERED ([CCID] ASC)
+);
+

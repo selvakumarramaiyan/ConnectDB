@@ -1,0 +1,25 @@
+﻿CREATE TABLE [BenRec].[TBL_Carrier_Invoice_Temp] (
+    [CUId]                 INT             IDENTITY (1, 1) NOT NULL,
+    [InvoiceNumber]        NVARCHAR (50)   NULL,
+    [InvoiceDate]          DATETIME        NULL,
+    [PolicyNo]             NVARCHAR (50)   NULL,
+    [PlanName]             NVARCHAR (500)  NULL,
+    [Firstname]            NVARCHAR (100)  NULL,
+    [Middlename]           NVARCHAR (50)   NULL,
+    [Lastname]             NVARCHAR (100)  NULL,
+    [SubscriberName]       NVARCHAR (500)  NULL,
+    [CoverageDate]         DATETIME        NULL,
+    [BillCoverage]         NVARCHAR (50)   NULL,
+    [BillPlan]             NVARCHAR (500)  NULL,
+    [EmpId]                NVARCHAR (50)   NULL,
+    [BillAdjustmentAmount] DECIMAL (18, 2) NULL,
+    [BillTotalAmount]      DECIMAL (18, 2) NULL,
+    [AmountPlan]           DECIMAL (18, 2) NULL,
+    [COBRA]                NVARCHAR (50)   NULL,
+    [CoverageMonth]        INT             NULL,
+    [CoverageYear]         INT             NULL,
+    [PMId]                 INT             NULL,
+    [Active]               INT             NULL,
+    CONSTRAINT [PK_TBL_Carrier_Invoice_Temp_CUId] PRIMARY KEY CLUSTERED ([CUId] ASC)
+);
+
