@@ -1,4 +1,5 @@
-﻿CREATE VIEW [dbo].[vw_SkillCheck_SubProcesses]
+﻿
+CREATE VIEW [dbo].[vw_SkillCheck_SubProcesses]
 AS
 SELECT S.ClientId,S.ProcessId,S.SubProcessId,S.SubProcessName,CAST(1 AS BIT) AS Active
 FROM
@@ -8,7 +9,7 @@ FROM
            P.ProcessId,
            MIN(C.CompiledID) AS SubProcessId,
            CONVERT(NVARCHAR(500),LTRIM(RTRIM(C.Sub_Process))) AS SubProcessName
-    FROM dbo.TBL_CLIENT_COMPILED C
+    FROM Conn.TBL_CLIENT_COMPILED C
     INNER JOIN dbo.vw_SkillCheck_Processes P
       ON P.ClientId=C.ClientID
      AND P.ProcessName=CONVERT(NVARCHAR(500),LTRIM(RTRIM(C.Process)))
@@ -24,8 +25,8 @@ FROM
            P.ProcessId,
            MIN(C.CompiledID) AS SubProcessId,
            CONVERT(NVARCHAR(500),LTRIM(RTRIM(C.Sub_Process))) AS SubProcessName
-    FROM dbo.TBL_CLIENT_COMPILED C
-    INNER JOIN dbo.TBL_CLIENT_COMPILED ParentRow
+    FROM Conn.TBL_CLIENT_COMPILED C
+    INNER JOIN Conn.TBL_CLIENT_COMPILED ParentRow
       ON ParentRow.CompiledID=C.ParentID
      AND ParentRow.ClientID=C.ClientID
     INNER JOIN dbo.vw_SkillCheck_Processes P

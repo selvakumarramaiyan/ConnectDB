@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE [Conn].SP_User_Client_Update
+﻿CREATE   PROCEDURE [Conn].[SP_User_Client_Update]
 (
     @UserID INT = NULL,
     @ClientID NVARCHAR(700) = NULL,
@@ -17,7 +17,7 @@ BEGIN
 
         SELECT TOP 1
             @CID = CID
-        FROM dbo.TBL_USER_CLIENT_ASSIGN
+        FROM [Conn].TBL_USER_CLIENT_ASSIGN
         WHERE UserID = @UserID
           AND Active = 1
         ORDER BY CID DESC;
@@ -27,7 +27,7 @@ BEGIN
             THROW 50001, 'Active client assignment record was not found for this user.', 1;
         END;
 
-        UPDATE dbo.TBL_USER_CLIENT_ASSIGN
+        UPDATE [Conn].TBL_USER_CLIENT_ASSIGN
         SET ClientID = @ClientID
         WHERE CID = @CID;
 
@@ -39,7 +39,7 @@ BEGIN
             A.Active = 0,
             A.UpdatedOn = GETDATE(),
             A.UpdatedBy = @UpdatedBy
-        FROM dbo.TBL_USER_CLIENT_ASSIGN_AVAILABILITY A
+        FROM [Conn].TBL_USER_CLIENT_ASSIGN_AVAILABILITY A
         WHERE A.CID = @CID
           AND A.Active = 1
           AND NOT EXISTS
@@ -60,7 +60,7 @@ BEGIN
             A.Active = 1,
             A.UpdatedOn = GETDATE(),
             A.UpdatedBy = @UpdatedBy
-        FROM dbo.TBL_USER_CLIENT_ASSIGN_AVAILABILITY A
+        FROM [Conn].TBL_USER_CLIENT_ASSIGN_AVAILABILITY A
         INNER JOIN @ClientAvailability CA
             ON CA.ClientID = A.ClientID
         WHERE A.CID = @CID;
@@ -92,7 +92,7 @@ BEGIN
         WHERE NOT EXISTS
         (
             SELECT 1
-            FROM dbo.TBL_USER_CLIENT_ASSIGN_AVAILABILITY A
+            FROM [Conn].TBL_USER_CLIENT_ASSIGN_AVAILABILITY A
             WHERE A.CID = @CID
               AND A.ClientID = CA.ClientID
         );

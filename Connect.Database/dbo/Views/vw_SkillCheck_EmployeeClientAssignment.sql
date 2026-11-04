@@ -1,4 +1,5 @@
-﻿CREATE VIEW [dbo].[vw_SkillCheck_EmployeeClientAssignment]
+﻿
+CREATE VIEW [dbo].[vw_SkillCheck_EmployeeClientAssignment]
 AS
 SELECT DISTINCT
     A.UserID AS EmployeeId,
@@ -10,8 +11,8 @@ SELECT DISTINCT
         END
         AS BIT
     ) AS Active
-FROM dbo.TBL_USER_CLIENT_ASSIGN A
-INNER JOIN dbo.TBL_CLIENT_DETAILS_LIST C
+FROM Conn.TBL_USER_CLIENT_ASSIGN A
+INNER JOIN Conn.TBL_CLIENT_DETAILS_LIST C
     ON ',' + REPLACE(ISNULL(A.ClientID, ''), ' ', '') + ','
        LIKE '%,' + CONVERT(VARCHAR(20), C.ClientId) + ',%'
 WHERE A.UserID IS NOT NULL;
