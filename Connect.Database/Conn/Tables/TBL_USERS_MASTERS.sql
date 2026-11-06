@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_USERS_MASTERS] (
+﻿CREATE TABLE [Conn].[TBL_USERS_MASTERS] (
     [User_ID]            INT            IDENTITY (1, 1) NOT NULL,
     [Username]           VARCHAR (MAX)  NULL,
     [Password]           VARCHAR (MAX)  NULL,
@@ -39,5 +39,5 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IX_USERS_UserID]
-    ON [dbo].[TBL_USERS_MASTERS]([User_ID] ASC);
+    ON [Conn].[TBL_USERS_MASTERS]([User_ID] ASC);
 

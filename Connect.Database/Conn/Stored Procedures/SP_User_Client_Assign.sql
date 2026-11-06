@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE dbo.SP_User_Client_Assign
+﻿CREATE   PROCEDURE [Conn].[SP_User_Client_Assign]
 (
     @UserID INT = NULL,
     @ClientID NVARCHAR(700) = NULL,
@@ -16,7 +16,7 @@ BEGIN
 
         DECLARE @NewCID INT;
 
-        INSERT INTO dbo.TBL_USER_CLIENT_ASSIGN
+        INSERT INTO [Conn].TBL_USER_CLIENT_ASSIGN
         (
             UserID,
             ClientID,
@@ -35,7 +35,7 @@ BEGIN
 
         SET @NewCID = CONVERT(INT, SCOPE_IDENTITY());
 
-        INSERT INTO dbo.TBL_USER_CLIENT_ASSIGN_AVAILABILITY
+        INSERT INTO [Conn].TBL_USER_CLIENT_ASSIGN_AVAILABILITY
         (
             CID,
             UserID,

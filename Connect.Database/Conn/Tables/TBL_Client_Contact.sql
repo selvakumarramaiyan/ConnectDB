@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Client_Contact] (
+﻿CREATE TABLE [Conn].[TBL_Client_Contact] (
     [CCID]          INT            IDENTITY (1, 1) NOT NULL,
     [ClientID]      INT            NULL,
     [ContactName]   NVARCHAR (500) NOT NULL,

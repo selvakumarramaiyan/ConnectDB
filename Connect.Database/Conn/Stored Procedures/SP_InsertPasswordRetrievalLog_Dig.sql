@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE dbo.SP_InsertPasswordRetrievalLog_Dig
+﻿CREATE   PROCEDURE [Conn].SP_InsertPasswordRetrievalLog_Dig
     @EmailID NVARCHAR(320),
     @GivenPassword NVARCHAR(MAX)
 AS
@@ -6,7 +6,7 @@ BEGIN
     SET NOCOUNT ON;
     SET ANSI_WARNINGS ON;
 
-    INSERT INTO dbo.Tbl_Password_RetrievalLog
+    INSERT INTO [Conn].Tbl_Password_RetrievalLog
     (
         EmailID,
         GivenPassword

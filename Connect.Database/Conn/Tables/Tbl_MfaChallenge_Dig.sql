@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[Tbl_MfaChallenge_Dig] (
+﻿CREATE TABLE [Conn].[Tbl_MfaChallenge_Dig] (
     [MfaChallengeId] UNIQUEIDENTIFIER NOT NULL,
     [UserId]         INT              NOT NULL,
     [Channel]        VARCHAR (20)     NOT NULL,

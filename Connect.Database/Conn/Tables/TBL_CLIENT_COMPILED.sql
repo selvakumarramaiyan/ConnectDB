@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_CLIENT_COMPILED] (
+﻿CREATE TABLE [Conn].[TBL_CLIENT_COMPILED] (
     [CompiledID]             INT             IDENTITY (1, 1) NOT NULL,
     [ClientID]               INT             NULL,
     [PSID]                   INT             NULL,
@@ -28,17 +28,17 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IX_CLIENT_COMPILED_PARENT_ACTIVE]
-    ON [dbo].[TBL_CLIENT_COMPILED]([ParentID] ASC, [Active] ASC)
+    ON [Conn].[TBL_CLIENT_COMPILED]([ParentID] ASC, [Active] ASC)
     INCLUDE([CompiledID], [Sub_Process]);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IX_COMPILED_CompiledID]
-    ON [dbo].[TBL_CLIENT_COMPILED]([CompiledID] ASC);
+    ON [Conn].[TBL_CLIENT_COMPILED]([CompiledID] ASC);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IX_CLIENT_COMPILED_CLIENT_ACTIVE]
-    ON [dbo].[TBL_CLIENT_COMPILED]([ClientID] ASC, [Active] ASC)
+    ON [Conn].[TBL_CLIENT_COMPILED]([ClientID] ASC, [Active] ASC)
     INCLUDE([PSID], [Process]);
 

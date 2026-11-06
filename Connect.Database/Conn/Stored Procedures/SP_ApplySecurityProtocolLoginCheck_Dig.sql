@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE dbo.SP_ApplySecurityProtocolLoginCheck_Dig
+﻿CREATE   PROCEDURE [Conn].SP_ApplySecurityProtocolLoginCheck_Dig
     @UserId INT,
     @Today DATE
 AS

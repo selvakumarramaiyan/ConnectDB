@@ -1,9 +1,9 @@
-﻿CREATE TABLE [dbo].[TBL_MSA] (
-    [MSAID]         INT            IDENTITY (1, 1) NOT NULL,
+﻿CREATE TABLE [Conn].[TBL_Connect_OtherDocs] (
+    [ODSID]         INT            IDENTITY (1, 1) NOT NULL,
     [CID]           INT            NULL,
     [Client]        NVARCHAR (500) NULL,
-    [MSA]           NVARCHAR (MAX) NULL,
-    [MSAPath]       NVARCHAR (MAX) NULL,
+    [OtherDocs]     NVARCHAR (MAX) NULL,
+    [OtherDocsPath] NVARCHAR (MAX) NULL,
     [CreatedDate]   DATE           NULL,
     [CreatedByID]   INT            NULL,
     [CreatedByName] NVARCHAR (500) NULL,
@@ -12,6 +12,6 @@
     [UpdatedByName] NVARCHAR (500) NULL,
     [TermDate]      DATE           NULL,
     [Active]        INT            NULL,
-    CONSTRAINT [PK_TBL_MSA] PRIMARY KEY CLUSTERED ([MSAID] ASC)
+    CONSTRAINT [PK_TBL_Connect_OtherDocs] PRIMARY KEY CLUSTERED ([ODSID] ASC)
 );
 

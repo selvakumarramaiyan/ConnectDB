@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_USER_PROCESS_ASSIGN] (
+﻿CREATE TABLE [Conn].[TBL_USER_PROCESS_ASSIGN] (
     [ID]              INT           IDENTITY (1, 1) NOT NULL,
     [EmpID]           VARCHAR (50)  NOT NULL,
     [UserID]          VARCHAR (50)  NOT NULL,
