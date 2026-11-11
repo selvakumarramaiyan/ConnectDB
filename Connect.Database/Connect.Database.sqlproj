@@ -327,36 +327,6 @@
     <Build Include="BenRec\Tables\TBL_Beginning_Ending_Balance.sql" />
     <Build Include="Security\Connect.sql" />
     <Build Include="Security\BenRec.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Beginning_Ending_Balance.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_BenRecon_Data.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Carrier_Interlink.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Carrier_Invoice.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Carrier_Invoice_Temp.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Carrier_Mapping.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Carrier_Name.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Client_Mapping.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Discrepancy_Master.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Discrepancy_Master_Old.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Enrollment_Plan_Code.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Enrollment_Report.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Entity.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Entity_ContactDetails.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Excel_Path.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Group_ContactDetails.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Groups.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Insert_PDF.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.Tbl_Login_History.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Login_Userdetails.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Payroll_Report.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Payroll_Report_Temp.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Plan_List.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Plan_Mapping.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Plan_Name.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.TBL_Plan_Type.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.Tbl_Planing_SubDatas.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.Tbl_Roletypes.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.Tbl_Search_Benrecon.Table.sql" />
-    <None Include="Scripts\SeedData\BenRec.Tbl_State_Master.Table.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
