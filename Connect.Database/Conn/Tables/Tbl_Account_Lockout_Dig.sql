@@ -1,4 +1,4 @@
-﻿CREATE TABLE [Conn].[TBL_ACCOUNT_LOCKOUT] (
+﻿CREATE TABLE [Conn].[Tbl_Account_Lockout_Dig] (
     [Lockout_ID]      INT           IDENTITY (1, 1) NOT NULL,
     [User_ID]         INT           NOT NULL,
     [Failed_Attempts] INT           DEFAULT ((0)) NOT NULL,
