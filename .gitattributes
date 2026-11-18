@@ -57,5 +57,3 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
-Connect.Database/Scripts/SeedData/BenRec.TBL_BenRecon_Data.Table.sql filter=lfs diff=lfs merge=lfs -text
-Connect.Database/Scripts/SeedData/BenRec.TBL_Enrollment_Report.Table.sql filter=lfs diff=lfs merge=lfs -text
