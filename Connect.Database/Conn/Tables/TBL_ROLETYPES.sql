@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_ROLETYPES] (
+﻿CREATE TABLE [Conn].[TBL_ROLETYPES] (
     [RoleID]   INT            IDENTITY (500, 1) NOT NULL,
     [RoleName] NVARCHAR (100) NULL,
     [Active]   INT            NULL,

@@ -30,11 +30,12 @@
     [RoleName]           VARCHAR (200)  NULL,
     [IsMFA]              BIT            CONSTRAINT [DF_TBL_USERS_MASTERS_IsMFA] DEFAULT ((0)) NOT NULL,
     [PwdModifiedOn]      DATETIME       NULL,
-    [TextNotify]         BIT            CONSTRAINT [DF_TBL_USERS_MASTERS_TextNotify] DEFAULT ((0)) NULL,
     [EmailNotify]        BIT            CONSTRAINT [DF_TBL_USERS_MASTERS_EmailNotify] DEFAULT ((0)) NULL,
     [CountryCode]        VARCHAR (5)    NULL,
     CONSTRAINT [PK_TBL_USERS_MASTERS] PRIMARY KEY CLUSTERED ([User_ID] ASC)
 );
+
+
 
 
 GO

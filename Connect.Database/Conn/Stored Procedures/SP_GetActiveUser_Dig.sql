@@ -17,7 +17,6 @@ BEGIN
         First_Name,
         Last_Name,
         IsMFA,
-        TextNotify,
         EmailNotify,
         Phone,
         CountryCode,
