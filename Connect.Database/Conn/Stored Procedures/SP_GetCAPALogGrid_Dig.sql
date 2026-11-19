@@ -1,5 +1,5 @@
 ﻿
-CREATE   PROCEDURE [Conn].[SP_GetCAPALogGrid_Dig]
+CREATE PROCEDURE [Conn].[SP_GetCAPALogGrid_Dig]
 (
     @LoggedInUserId INT,
     @RoleId VARCHAR(10),
@@ -203,103 +203,22 @@ BEGIN
               )
           )
     )
+       -- Store filtered records once
     SELECT *
+    INTO #FilteredCAPA
     FROM FilteredCAPA
+    OPTION (MAXRECURSION 100);
+
+    -- Paginated records
+    SELECT *
+    FROM #FilteredCAPA
     ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N'
     OFFSET (@Page - 1) * @PageSize ROWS
-    FETCH NEXT @PageSize ROWS ONLY
-    OPTION (MAXRECURSION 100);
+    FETCH NEXT @PageSize ROWS ONLY;
 
-    -- Total count
-    ;WITH ManagerReportees AS
-    (
-        SELECT User_ID
-        FROM [Conn].[TBL_USERS_MASTERS]
-        WHERE Reporting_manager = @LoggedInUserId
-          AND Active = 1
-
-        UNION ALL
-
-        SELECT U.User_ID
-        FROM [Conn].[TBL_USERS_MASTERS] U
-        INNER JOIN ManagerReportees R
-            ON U.Reporting_manager = R.User_ID
-        WHERE U.Active = 1
-    )
+    -- Total count from temporary table
     SELECT COUNT(1) AS TotalCount
-    FROM [Conn].[TBL_CAPA_LOG] C
-    WHERE C.Active = 1
-      AND C.CreatedDate >= @FromDate
-      AND C.CreatedDate < @ToDate
-      AND (@CAPAID IS NULL OR C.CAPAID = @CAPAID)
-      AND (@ReferenceID IS NULL OR C.ReferenceID = @ReferenceID)
-      AND (@Status IS NULL OR C.[Status] = @Status)
-
-      AND
-      (
-          @Search IS NULL
-          OR C.IssueType LIKE ''%'' + @Search + ''%''
-          OR C.ErrorCategory LIKE ''%'' + @Search + ''%''
-          OR C.ErrorSubCategory LIKE ''%'' + @Search + ''%''
-          OR C.ClientName LIKE ''%'' + @Search + ''%''
-          OR C.ProcessName LIKE ''%'' + @Search + ''%''
-          OR C.SubProcessName LIKE ''%'' + @Search + ''%''
-          OR C.ActivityName LIKE ''%'' + @Search + ''%''
-          OR C.TaskType LIKE ''%'' + @Search + ''%''
-          OR C.IssueDescription LIKE ''%'' + @Search + ''%''
-          OR C.RootCause LIKE ''%'' + @Search + ''%''
-          OR C.CorrectiveAction LIKE ''%'' + @Search + ''%''
-          OR C.PreventiveAction LIKE ''%'' + @Search + ''%''
-          OR C.Comments LIKE ''%'' + @Search + ''%''
-          OR C.Criticality LIKE ''%'' + @Search + ''%''
-          OR C.FrequencyOfIssue LIKE ''%'' + @Search + ''%''
-          OR C.ReportedBy LIKE ''%'' + @Search + ''%''
-          OR C.ProcessorName LIKE ''%'' + @Search + ''%''
-          OR C.CreatedByName LIKE ''%'' + @Search + ''%''
-          OR C.ModifiedByName LIKE ''%'' + @Search + ''%''
-      )
-
-      AND
-      (
-          @RoleId = ''500''
-
-          OR
-          (
-              @RoleId = ''505''
-              AND
-              (
-                  C.CreatedBy = @LoggedInUserId
-                  OR C.ProcessorId IN
-                  (
-                      SELECT User_ID FROM ManagerReportees
-                  )
-              )
-          )
-
-          OR
-          (
-              @RoleId = ''504''
-              AND
-              (
-                  C.ProcessorId = @LoggedInUserId
-                  OR C.CreatedBy = @TLReportingManagerId
-                  OR C.ProcessorId IN
-                  (
-                      SELECT User_ID
-                      FROM [Conn].[TBL_USERS_MASTERS]
-                      WHERE Reporting_manager = @LoggedInUserId
-                        AND Active = 1
-                  )
-              )
-          )
-
-          OR
-          (
-              @RoleId NOT IN (''500'', ''505'', ''504'')
-              AND C.ProcessorId = @LoggedInUserId
-          )
-      )
-    OPTION (MAXRECURSION 100);
+    FROM #FilteredCAPA;
     ';
 
     EXEC sp_executesql
