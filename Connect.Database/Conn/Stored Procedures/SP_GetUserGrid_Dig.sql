@@ -102,6 +102,7 @@ BEGIN
         U.IsMIS,
         U.Entity,
         U.IsSPLI,
+        U.PA,
         U.RoleName
 
     INTO #FilteredUsers
