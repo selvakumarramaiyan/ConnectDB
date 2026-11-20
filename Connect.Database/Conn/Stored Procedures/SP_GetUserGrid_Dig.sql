@@ -1,5 +1,5 @@
 ﻿
-CREATE   PROCEDURE [Conn].[SP_GetUserGrid_Dig]
+CREATE PROCEDURE [Conn].[SP_GetUserGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
@@ -12,7 +12,10 @@ BEGIN
     SET NOCOUNT ON;
 
     -- Pagination validation
-    SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
+    SET @Page = CASE
+                    WHEN @Page < 1 THEN 1
+                    ELSE @Page
+                END;
 
     SET @PageSize = CASE
                         WHEN @PageSize < 1 THEN 10
@@ -23,8 +26,10 @@ BEGIN
     SET @Search = NULLIF(LTRIM(RTRIM(@Search)), '');
 
     SET @SortDirection =
-        CASE WHEN UPPER(@SortDirection) = 'DESC'
-             THEN 'DESC' ELSE 'ASC' END;
+        CASE
+            WHEN UPPER(@SortDirection) = 'DESC' THEN 'DESC'
+            ELSE 'ASC'
+        END;
 
     -- Allowed sorting columns
     IF @SortBy NOT IN
@@ -36,7 +41,6 @@ BEGIN
         'Title',
         'Email',
         'Phone',
-        'Reporting_manager',
         'Is_Manager',
         'Role_Id',
         'Active',
@@ -49,118 +53,107 @@ BEGIN
         'IsMIS',
         'Entity',
         'IsSPLI',
-        'RoleName'
+        'RoleName',
+        'ReportingManagerName',
+        'SuperManagerName'
     )
+    BEGIN
         SET @SortBy = 'Username';
+    END;
 
     DECLARE @SQL NVARCHAR(MAX);
 
     SET @SQL = N'
-    ;WITH FilteredUsers AS
-    (
-        SELECT
-            User_ID,
-            Username,
-            First_Name,
-            Last_Name,
-            Title,
-            Email,
-            Phone,
-            Reporting_manager,
-            Is_Manager,
-            Role_Id,
-            Active,
-            Createdby,
-            Createddate,
-            UpdatedBy,
-            Updateddate,
-            Login_Status,
-            Location,
-            DOJ,
-            ShiftType,
-            IsMIS,
-            Entity,
-            IsSPLI,
-            RoleName
-        FROM [Conn].[TBL_USERS_MASTERS]
-        WHERE
-            @Search IS NULL
-            OR Username LIKE ''%'' + @Search + ''%''
-            OR First_Name LIKE ''%'' + @Search + ''%''
-            OR Last_Name LIKE ''%'' + @Search + ''%''
-            OR (First_Name + '' '' + Last_Name)
-                    LIKE ''%'' + @Search + ''%''
-            OR Email LIKE ''%'' + @Search + ''%''
-            OR Phone LIKE ''%'' + @Search + ''%''
-            OR Title LIKE ''%'' + @Search + ''%''
-            OR RoleName LIKE ''%'' + @Search + ''%''
-            OR Location LIKE ''%'' + @Search + ''%''
-            OR Entity LIKE ''%'' + @Search + ''%''
-            OR ShiftType LIKE ''%'' + @Search + ''%''
-            OR Login_Status LIKE ''%'' + @Search + ''%''
-            OR CONVERT(NVARCHAR(200), User_ID)
-                    LIKE ''%'' + @Search + ''%''
-            OR CONVERT(NVARCHAR(200), Role_Id)
-                    LIKE ''%'' + @Search + ''%''
-            OR CONVERT(NVARCHAR(200), Reporting_manager)
-                    LIKE ''%'' + @Search + ''%''
-    )
+    -- Filter users and resolve manager hierarchy
+    SELECT
+        U.User_ID,
+        U.Username,
+        U.First_Name,
+        U.Last_Name,
+        U.Title,
+        U.Email,
+        U.Phone,
+
+        U.Reporting_manager,
+
+        RM.First_Name AS ReportingManagerFirstName,
+        RM.Last_Name AS ReportingManagerLastName,
+
+        CONCAT(RM.First_Name, '' '', RM.Last_Name) AS reportingManagerName,
+
+        RM.Reporting_manager AS SuperManagerId,
+
+        SM.First_Name AS SuperManagerFirstName,
+        SM.Last_Name AS SuperManagerLastName,
+
+        CONCAT(SM.First_Name, '' '', SM.Last_Name) AS superManagerName,
+
+        U.Is_Manager,
+        U.Role_Id,
+        U.Active,
+        U.Createdby,
+        U.Createddate,
+        U.UpdatedBy,
+        U.Updateddate,
+        U.Login_Status,
+        U.Location,
+        U.DOJ,
+        U.ShiftType,
+        U.IsMIS,
+        U.Entity,
+        U.IsSPLI,
+        U.PA,
+        U.RoleName
+
+    INTO #FilteredUsers
+
+    FROM [Conn].[TBL_USERS_MASTERS] U
+
+    LEFT JOIN [Conn].[TBL_USERS_MASTERS] RM
+        ON U.Reporting_manager = RM.User_ID
+
+    LEFT JOIN [Conn].[TBL_USERS_MASTERS] SM
+        ON RM.Reporting_manager = SM.User_ID
+
+    WHERE
+        @Search IS NULL
+
+        OR U.Username LIKE ''%'' + @Search + ''%''
+        OR U.First_Name LIKE ''%'' + @Search + ''%''
+        OR U.Last_Name LIKE ''%'' + @Search + ''%''
+        OR CONCAT(U.First_Name, '' '', U.Last_Name) LIKE ''%'' + @Search + ''%''
+        OR U.Email LIKE ''%'' + @Search + ''%''
+        OR U.Phone LIKE ''%'' + @Search + ''%''
+        OR U.Title LIKE ''%'' + @Search + ''%''
+        OR U.RoleName LIKE ''%'' + @Search + ''%''
+        OR U.Location LIKE ''%'' + @Search + ''%''
+        OR U.Entity LIKE ''%'' + @Search + ''%''
+        OR U.ShiftType LIKE ''%'' + @Search + ''%''
+        OR U.Login_Status LIKE ''%'' + @Search + ''%''
+        OR CONVERT(NVARCHAR(200), U.User_ID) LIKE ''%'' + @Search + ''%''
+        OR CONVERT(NVARCHAR(200), U.Role_Id) LIKE ''%'' + @Search + ''%''
+
+        -- Reporting Manager Search
+        OR RM.First_Name LIKE ''%'' + @Search + ''%''
+        OR RM.Last_Name LIKE ''%'' + @Search + ''%''
+        OR CONCAT(RM.First_Name, '' '', RM.Last_Name) LIKE ''%'' + @Search + ''%''
+
+        -- Super Manager Search
+        OR SM.First_Name LIKE ''%'' + @Search + ''%''
+        OR SM.Last_Name LIKE ''%'' + @Search + ''%''
+        OR CONCAT(SM.First_Name, '' '', SM.Last_Name) LIKE ''%'' + @Search + ''%'';
 
     -- User Grid Data
-    SELECT
-        User_ID,
-        Username,
-        First_Name,
-        Last_Name,
-        Title,
-        Email,
-        Phone,
-        Reporting_manager,
-        Is_Manager,
-        Role_Id,
-        Active,
-        Createdby,
-        Createddate,
-        UpdatedBy,
-        Updateddate,
-        Login_Status,
-        Location,
-        DOJ,
-        ShiftType,
-        IsMIS,
-        Entity,
-        IsSPLI,
-        RoleName
-    FROM FilteredUsers
-    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N',
-             User_ID ASC
+    SELECT *
+    FROM #FilteredUsers
+    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N'
+
     OFFSET (@Page - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY;
 
     -- Total Count
     SELECT COUNT(1) AS TotalCount
-    FROM [Conn].[TBL_USERS_MASTERS]
-    WHERE
-        @Search IS NULL
-        OR Username LIKE ''%'' + @Search + ''%''
-        OR First_Name LIKE ''%'' + @Search + ''%''
-        OR Last_Name LIKE ''%'' + @Search + ''%''
-        OR (First_Name + '' '' + Last_Name)
-                LIKE ''%'' + @Search + ''%''
-        OR Email LIKE ''%'' + @Search + ''%''
-        OR Phone LIKE ''%'' + @Search + ''%''
-        OR Title LIKE ''%'' + @Search + ''%''
-        OR RoleName LIKE ''%'' + @Search + ''%''
-        OR Location LIKE ''%'' + @Search + ''%''
-        OR Entity LIKE ''%'' + @Search + ''%''
-        OR ShiftType LIKE ''%'' + @Search + ''%''
-        OR Login_Status LIKE ''%'' + @Search + ''%''
-        OR CONVERT(NVARCHAR(200), User_ID)
-                LIKE ''%'' + @Search + ''%''
-        OR CONVERT(NVARCHAR(200), Role_Id)
-                LIKE ''%'' + @Search + ''%''
-        OR CONVERT(NVARCHAR(200), Reporting_manager)
-                LIKE ''%'' + @Search + ''%'';
+    FROM #FilteredUsers;
     ';
 
     EXEC sp_executesql
@@ -182,7 +175,8 @@ BEGIN
         ('email', 'Email', 'text', 1, 'Email'),
         ('phone', 'Phone', 'text', 1, 'Phone'),
         ('roleName', 'Role', 'text', 1, 'RoleName'),
-        ('reportingManager', 'Reporting Manager', 'text', 1, 'Reporting_manager'),
+        ('reportingManagerName', 'Reporting Manager', 'text', 1, 'ReportingManagerName'),
+        ('superManagerName', 'Super Manager', 'text', 1, 'SuperManagerName'),
         ('isManager', 'Manager', 'boolean', 1, 'Is_Manager'),
         ('location', 'Location', 'text', 1, 'Location'),
         ('entity', 'Entity', 'text', 1, 'Entity'),
@@ -198,10 +192,10 @@ BEGIN
     -- Grid Actions
     SELECT *
     FROM (VALUES
-        ('View', 'link', 'viewUser', NULL, NULL, NULL),
-        ('Edit', 'button', 'editUser', NULL, NULL, NULL),
+        ('View', 'link', 'viewUser', NULL, NULL, NULL, 'pi pi-eye'),
+        ('Edit', 'button', 'editUser', NULL, NULL, NULL, 'pi pi-pencil'),
         ('Deactivate', 'button', 'deactivateUser',
-            'danger', 'active', CAST(0 AS BIT))
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals);
+            'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
+    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
 
 END;

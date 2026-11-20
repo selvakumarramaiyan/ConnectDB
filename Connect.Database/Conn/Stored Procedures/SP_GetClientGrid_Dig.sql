@@ -32,34 +32,9 @@ BEGIN
 
     DECLARE @SQL NVARCHAR(MAX);
 
-    SET @SQL = N'
-    ;WITH FilteredClients AS
-    (
-        SELECT *
-        FROM [Conn].[TBL_CLIENT_DETAILS_LIST]
-        WHERE @Search IS NULL
-           OR ClientName LIKE ''%'' + @Search + ''%''
-           OR Industry LIKE ''%'' + @Search + ''%''
-           OR Address LIKE ''%'' + @Search + ''%''
-           OR City LIKE ''%'' + @Search + ''%''
-           OR State LIKE ''%'' + @Search + ''%''
-           OR Zip LIKE ''%'' + @Search + ''%''
-           OR PhoneNo LIKE ''%'' + @Search + ''%''
-           OR Status LIKE ''%'' + @Search + ''%''
-           OR Contact_First_Name LIKE ''%'' + @Search + ''%''
-           OR Contact_Last_Name LIKE ''%'' + @Search + ''%''
-           OR Contact_Email LIKE ''%'' + @Search + ''%''
-           OR Contact_Phone LIKE ''%'' + @Search + ''%''
-           OR TypeOfClient LIKE ''%'' + @Search + ''%''
-    )
+    SET @SQL = N'   -- Filter clients once
     SELECT *
-    FROM FilteredClients
-    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N',
-             ClientId ASC
-    OFFSET (@Page - 1) * @PageSize ROWS
-    FETCH NEXT @PageSize ROWS ONLY;
-
-    SELECT COUNT(1) AS TotalCount
+    INTO #FilteredClients
     FROM [Conn].[TBL_CLIENT_DETAILS_LIST]
     WHERE @Search IS NULL
        OR ClientName LIKE ''%'' + @Search + ''%''
@@ -75,6 +50,18 @@ BEGIN
        OR Contact_Email LIKE ''%'' + @Search + ''%''
        OR Contact_Phone LIKE ''%'' + @Search + ''%''
        OR TypeOfClient LIKE ''%'' + @Search + ''%'';
+
+    -- Client Grid Data
+    SELECT *
+    FROM #FilteredClients
+    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N',
+             ClientId ASC
+    OFFSET (@Page - 1) * @PageSize ROWS
+    FETCH NEXT @PageSize ROWS ONLY;
+
+    -- Total Count
+    SELECT COUNT(1) AS TotalCount
+    FROM #FilteredClients;
     ';
 
     EXEC sp_executesql
@@ -112,11 +99,13 @@ BEGIN
     ) C(Field, Header, Type, Sortable, SortKey);
 
     -- Grid actions
+  
     SELECT *
     FROM (VALUES
-        ('View', 'link', 'viewClient', NULL, NULL, NULL),
-        ('Edit', 'button', 'editClient', NULL, NULL, NULL),
-        ('Deactivate', 'button', 'deactivateClient', 'danger', 'active', CAST(0 AS BIT))
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals);
+        ('View', 'link', 'viewClient', NULL, NULL, NULL, 'pi pi-eye'),
+        ('Edit', 'button', 'editClient', NULL, NULL, NULL, 'pi pi-pencil'),
+        ('Deactivate', 'button', 'deactivateClient',
+            'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
+    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
 
 END;
