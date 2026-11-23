@@ -70,6 +70,8 @@
     <Folder Include="BenRec\Tables\" />
     <Folder Include="Scripts" />
     <Folder Include="Scripts\SeedData" />
+    <Folder Include="LearnHub" />
+    <Folder Include="LearnHub\Stored Procedures" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
@@ -327,6 +329,8 @@
     <Build Include="BenRec\Tables\TBL_Beginning_Ending_Balance.sql" />
     <Build Include="Security\Connect.sql" />
     <Build Include="Security\BenRec.sql" />
+    <Build Include="LearnHub\Stored Procedures\sp_Save_TDS_Module_Dig.sql" />
+    <Build Include="LearnHub\Stored Procedures\sp_Save_TDS_Subprocess_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
