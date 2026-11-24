@@ -27,7 +27,7 @@ BEGIN
                         ELSE @PageSize
                     END;
 
-    -- Search validation
+    -- Search / status validation
     SET @Search = NULLIF(LTRIM(RTRIM(@Search)), '');
     SET @Status = NULLIF(LTRIM(RTRIM(@Status)), '');
 
@@ -36,14 +36,19 @@ BEGIN
                             ELSE 'DESC'
                          END;
 
+
+    -- Month / Year validation (fall back to current month/year)
+    IF @Month IS NULL OR @Month NOT BETWEEN 1 AND 12
+        SET @Month = MONTH(GETDATE());
+
+    IF @Year IS NULL OR @Year NOT BETWEEN 1900 AND 9999
+        SET @Year = YEAR(GETDATE());
+
     -- Date range
     DECLARE @FromDate DATE = DATEFROMPARTS(@Year, @Month, 1);
     DECLARE @ToDate DATE = DATEADD(MONTH, 1, @FromDate);
 
     DECLARE @TLReportingManagerId INT = NULL;
-
-
-
 
     -- Get TL Reporting Manager
     IF @RoleId = '504'
@@ -69,8 +74,11 @@ BEGIN
     )
         SET @SortBy = 'CAPAID';
 
+    DECLARE @OrderBy NVARCHAR(200) =
+        QUOTENAME(@SortBy) + N' ' + @SortDirection
+        + CASE WHEN @SortBy = 'CAPAID' THEN N'' ELSE N', CAPAID DESC' END;
+
     DECLARE @SQL NVARCHAR(MAX);
-       
 
     SET @SQL = N'
     ;WITH ManagerReportees AS
@@ -132,9 +140,7 @@ BEGIN
           AND C.CreatedDate < @ToDate
 
           AND (@CAPAID IS NULL OR C.CAPAID = @CAPAID)
-
           AND (@ReferenceID IS NULL OR C.ReferenceID = @ReferenceID)
-
           AND (@Status IS NULL OR C.[Status] = @Status)
 
           AND
@@ -203,7 +209,7 @@ BEGIN
               )
           )
     )
-       -- Store filtered records once
+    -- Store filtered records once
     SELECT *
     INTO #FilteredCAPA
     FROM FilteredCAPA
@@ -212,7 +218,7 @@ BEGIN
     -- Paginated records
     SELECT *
     FROM #FilteredCAPA
-    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N'
+     ORDER BY ' + @OrderBy + N'
     OFFSET (@Page - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY;
 
@@ -225,8 +231,6 @@ BEGIN
         @SQL,
         N'@LoggedInUserId INT,
           @RoleId VARCHAR(10),
-          @Month INT,
-          @Year INT,
           @FromDate DATE,
           @ToDate DATE,
           @CAPAID BIGINT,
@@ -238,8 +242,6 @@ BEGIN
           @TLReportingManagerId INT',
         @LoggedInUserId,
         @RoleId,
-        @Month,
-        @Year,
         @FromDate,
         @ToDate,
         @CAPAID,
@@ -275,13 +277,29 @@ BEGIN
         ('createdDate', 'Created Date', 'date', 1, 'CreatedDate'),
         ('modifiedByName', 'Modified By', 'text', 1, 'ModifiedByName'),
         ('modifiedDate', 'Modified Date', 'date', 1, 'ModifiedDate')
-    ) C(Field, Header, Type, Sortable, SortKey);
+    ) C(Field, Header, Type, Sortable, SortKey);    
 
     -- Grid actions
     SELECT *
     FROM (VALUES
-        ('View', 'link', 'viewCAPA', NULL, NULL, NULL),
-        ('Edit', 'button', 'editCAPA', NULL, NULL, NULL)
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals);
+        ('View', 'link', 'viewCAPA', NULL, NULL, NULL, 'pi pi-eye'),
+        ('Edit', 'button', 'editCAPA', NULL, NULL, NULL, 'pi pi-pencil'),
+        ('Delete', 'button', 'deleteCAPA', 'danger', NULL, NULL, 'pi pi-trash')
+    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+
+    -- Grid filters (4th result set)
+      -- Grid filters
+    SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue
+    FROM (VALUES
+        ('loggedInUserId', 'Logged In User', 'hidden', CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 1,
+            CAST(@LoggedInUserId AS NVARCHAR(50))),
+        ('month', 'Month', 'date', 'MM', NULL, 1,
+            RIGHT('0' + CAST(MONTH(GETDATE()) AS NVARCHAR(2)), 2)),
+        ('year', 'Year', 'date', 'YYYY', NULL, 1,
+            CAST(YEAR(GETDATE()) AS NVARCHAR(4))),
+        ('capaId', 'CAPA ID', 'number', NULL, NULL, 0, NULL),
+        ('referenceId', 'Reference ID', 'number', NULL, NULL, 0, NULL),
+        ('status', 'Status', 'dropdown', NULL, 'getCAPAStatusList', 0, NULL)
+    ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
 
 END;

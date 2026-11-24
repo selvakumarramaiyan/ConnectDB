@@ -22,8 +22,11 @@
     [ContactName]            NVARCHAR (500)  NULL,
     [FTE]                    DECIMAL (18, 2) NULL,
     [PA]                     NVARCHAR (50)   NULL,
+    [TermDate]               DATETIME        NULL,
     CONSTRAINT [PK_TBL_CLIENT_COMPILED] PRIMARY KEY CLUSTERED ([CompiledID] ASC)
 );
+
+
 
 
 GO
