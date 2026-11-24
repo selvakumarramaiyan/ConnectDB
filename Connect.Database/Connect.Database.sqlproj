@@ -89,7 +89,6 @@
     <Build Include="dbo\Tables\TBL_Subprocess_Video_Library.sql" />
     <Build Include="dbo\Tables\TBL_STATUS_DETAILS.sql" />
     <Build Include="dbo\Tables\TBL_SOP_Info.sql" />
-    <Build Include="dbo\Tables\TBL_SOP.sql" />
     <Build Include="dbo\Tables\Tbl_SoftSkills_Download_Info.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_UserQuestion.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_ThirdAttemptApproval.sql" />
@@ -307,6 +306,7 @@
     <Build Include="Conn\Tables\TBL_CAPA_LOG.sql" />
     <Build Include="Conn\Tables\Tbl_MiscellaneousMaster_Dig.sql" />
     <Build Include="Conn\Tables\TBL_ROLETYPES.sql" />
+    <Build Include="Conn\Tables\TBL_SOP.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

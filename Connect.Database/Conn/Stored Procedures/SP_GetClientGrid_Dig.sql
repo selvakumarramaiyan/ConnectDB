@@ -82,6 +82,7 @@ BEGIN
     FROM (VALUES
         ('clientId', 'Client ID', 'number', 1, 'ClientId'),
         ('clientName', 'Client Name', 'text', 1, 'ClientName'),
+        ('typeOfClient', 'Client Type', 'text', 1, 'TypeOfClient'),
         --('industry', 'Industry', 'text', 1, 'Industry'),
         --('address', 'Address', 'text', 0, 'Address'),
         --('city', 'City', 'text', 1, 'City'),
@@ -94,14 +95,14 @@ BEGIN
         --('endDate', 'End Date', 'date', 1, 'EndDate'),
         --('active', 'Active', 'boolean', 1, 'Active'),
         ('createdby', 'Created By', 'text', 1, 'Createdby'),
-        ('createddate', 'Created Date', 'date', 1, 'Createddate'),
+        ('createddate', 'Created Date', 'date', 1, 'Createddate')
         --('updatedby', 'Updated By', 'text', 1, 'Updatedby'),
         --('updateddate', 'Updated Date', 'date', 1, 'Updateddate'),
         --('contact_First_Name', 'Contact First Name', 'text', 1, 'Contact_First_Name'),
         --('contact_Last_Name', 'Contact Last Name', 'text', 1, 'Contact_Last_Name'),
         --('contact_Email', 'Contact Email', 'text', 1, 'Contact_Email'),
         --('contact_Phone', 'Contact Phone', 'text', 1, 'Contact_Phone'),
-        ('typeOfClient', 'Client Type', 'text', 1, 'TypeOfClient')
+       -- ('typeOfClient', 'Client Type', 'text', 1, 'TypeOfClient')
         --,('contact_Updatedby', 'Contact Updated By', 'text', 1, 'Contact_Updatedby'),
         --('contact_Updateddate', 'Contact Updated Date', 'date', 1, 'Contact_Updateddate')
     ) C(Field, Header, Type, Sortable, SortKey);    
