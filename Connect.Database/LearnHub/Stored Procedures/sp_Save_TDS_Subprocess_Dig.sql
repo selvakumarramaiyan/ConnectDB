@@ -1,133 +1,150 @@
+/*
+    Created By    : Vasudevan M
+    Created Date  : 2026-11-24
+    Procedure     : dbo.sp_Save_TDS_Subprocess_Dig
 
-CREATE PROCEDURE [dbo].[sp_Save_TDS_Subprocess_Dig]
+    Description   :
+        Creates or updates Soft Skills training SubProcesses
+        in dbo.TBL_TDS_MenuLists_Master for the CONNECT Learn Hub.
+
+        Validates the selected Process and optional Module,
+        manages video training details, and maintains the
+        SubProcess hierarchy.
+
+    Functionality :
+        1. Creates a new SubProcess when @VId = 0.
+        2. Updates an existing active SubProcess when @VId > 0.
+        3. Validates that the selected Process is active.
+        4. Validates that the selected Module belongs to the Process.
+        5. Assigns the SubProcess to a Module or directly to a Process.
+        6. Stores Video ID and VFlag for video-based training.
+        7. Generates or preserves OrderId for video SubProcesses.
+        8. Uses a database transaction for insert/update operations.
+        9. Returns the saved SubProcess details.
+
+    Parameters   :
+        @VId       - SubProcess ID (0 = Insert, > 0 = Update).
+        @ProcessId - Parent Process ID.
+        @ModuleId  - Optional Module ID.
+        @Training  - SubProcess name.
+        @IsVideo   - Indicates whether the SubProcess contains a video.
+        @VideoId   - Video ID, required when @IsVideo = 1.
+
+    Table        : dbo.TBL_TDS_MenuLists_Master
+    Module       : CONNECT - Learn Hub - Soft Skills
+
+    Notes        :
+        - Only active Processes and Modules are accepted.
+        - Existing SubProcesses must be active to be updated.
+        - Returns no result when validation fails.
+        - The CATCH block rolls back the transaction but does
+          not rethrow the SQL exception.
+
+    Modified By   :
+    Modified Date :
+    Modification  :
+*/
+
+CREATE PROCEDURE dbo.sp_Save_TDS_Subprocess_Dig
 (
-    @VId INT,
+    @VId INT = 0,
     @ProcessId INT,
     @ModuleId INT = NULL,
     @Training NVARCHAR(200),
     @IsVideo BIT,
-    @VideoId NVARCHAR(200) = NULL,
-    @ResultVId INT OUTPUT,
-    @ResultCode INT OUTPUT
+    @VideoId NVARCHAR(200) = NULL
 )
 AS
 BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    SET @ResultVId = 0;
-    SET @ResultCode = 0;
-
-    SET @Training = LTRIM(RTRIM(@Training));
-    SET @VideoId = NULLIF(LTRIM(RTRIM(@VideoId)), '');
-
-    IF @VId < 0 OR @ProcessId <= 0
-       OR @Training IS NULL OR @Training = ''
-       OR (@IsVideo = 1 AND @VideoId IS NULL)
-    BEGIN
-        SET @ResultCode = -3;
-        RETURN;
-    END;
+    SET @Training = NULLIF(LTRIM(RTRIM(@Training)), N'');
+    SET @VideoId = NULLIF(LTRIM(RTRIM(@VideoId)), N'');
 
     IF @ModuleId = 0
         SET @ModuleId = NULL;
 
+    IF @VId < 0
+       OR @ProcessId <= 0
+       OR @Training IS NULL
+       OR (@IsVideo = 1 AND @VideoId IS NULL)
+        RETURN;
+
+    -- Validate Process
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM dbo.TBL_TDS_MenuLists_Master
+        WHERE VId = @ProcessId
+          AND ProcessTraining IS NULL
+          AND ParentId IS NULL
+          AND Active = 1
+    )
+        RETURN;
+
+    -- Validate Module
+    IF @ModuleId IS NOT NULL
+       AND NOT EXISTS
+       (
+           SELECT 1
+           FROM dbo.TBL_TDS_MenuLists_Master
+           WHERE VId = @ModuleId
+             AND ProcessTraining = @ProcessId
+             AND ParentId = @ProcessId
+             AND VFlag IS NULL
+             AND Active = 1
+       )
+        RETURN;
+
+    DECLARE @ParentId INT = ISNULL(@ModuleId, @ProcessId);
+    DECLARE @OrderId INT = 0;
+    DECLARE @VFlag INT = CASE WHEN @IsVideo = 1 THEN 1 ELSE 0 END;
+
+    IF @IsVideo = 0
+        SET @VideoId = NULL;
+
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- Verify selected process.
-        IF NOT EXISTS
-        (
-            SELECT 1
-            FROM dbo.TBL_TDS_MenuLists_Master
-            WHERE VId = @ProcessId
-              AND ProcessTraining IS NULL
-              AND ParentId IS NULL
-              AND Active = 1
-        )
-        BEGIN
-            SET @ResultCode = -1;
-            COMMIT TRANSACTION;
-            RETURN;
-        END;
-
-        -- Verify module belongs to the selected process.
-        IF @ModuleId IS NOT NULL
+        -- Validate Existing Subprocess
+        IF @VId > 0
            AND NOT EXISTS
            (
                SELECT 1
                FROM dbo.TBL_TDS_MenuLists_Master
-               WHERE VId = @ModuleId
-                 AND ProcessTraining = @ProcessId
-                 AND ParentId = @ProcessId
-                 AND Path IS NULL
-                 AND VideoId IS NULL
+               WHERE VId = @VId
+                 AND ProcessTraining IS NOT NULL
+                 AND VFlag IS NOT NULL
                  AND Active = 1
            )
         BEGIN
-            SET @ResultCode = -2;
-            COMMIT TRANSACTION;
+            ROLLBACK TRANSACTION;
             RETURN;
         END;
 
-        DECLARE @ParentId INT = ISNULL(@ModuleId, @ProcessId);
-        DECLARE @Path NVARCHAR(1000);
-        DECLARE @StoredVideoId NVARCHAR(200);
-        DECLARE @OrderId INT = 0;
-        DECLARE @VFlag INT = CASE WHEN @IsVideo = 1 THEN 1 ELSE 0 END;
-
-        -- Legacy path generation.
+        -- Video Order
         IF @IsVideo = 1
         BEGIN
-            SET @Path = N'~/TDS/MainTDS/VideoTDS.aspx';
-            SET @StoredVideoId = @VideoId;
-        END
-        ELSE
-        BEGIN
-            SET @Path = N'~/TDS/MainTDS/';
-            SET @StoredVideoId = NULL;
+            IF @VId > 0
+            BEGIN
+                SELECT @OrderId = ISNULL(OrderId, 0)
+                FROM dbo.TBL_TDS_MenuLists_Master
+                WHERE VId = @VId
+                  AND VFlag = 1;
+            END;
 
-            IF LOWER(@Training) = N'dashboard'
-                SET @StoredVideoId = N'~/TDS/MainTDS/HomeTDS.aspx';
-
-            IF LOWER(@Training) = N'predomain questionare'
-                SET @StoredVideoId = N'~/TDS/MainTDS/PreDomainTDS.aspx';
-        END;
-
-        -- Existing subprocess must belong to this hierarchy.
-        IF @VId > 0 AND NOT EXISTS
-        (
-            SELECT 1
-            FROM dbo.TBL_TDS_MenuLists_Master
-            WHERE VId = @VId
-              AND ProcessTraining IS NOT NULL
-              AND Path IS NOT NULL
-              AND VFlag IS NOT NULL
-        )
-        BEGIN
-            SET @ResultCode = -4;
-            COMMIT TRANSACTION;
-            RETURN;
-        END;
-
-        -- Preserve an existing video order on update.
-        IF @VId > 0 AND @IsVideo = 1
-        BEGIN
-            SELECT @OrderId = ISNULL(OrderId, 0)
-            FROM dbo.TBL_TDS_MenuLists_Master
-            WHERE VId = @VId
-              AND VFlag = 1;
-        END;
-
-        IF @IsVideo = 1 AND @OrderId = 0
-        BEGIN
-            -- Serialized allocation avoids simultaneous duplicate order IDs.
-            SELECT @OrderId = ISNULL(MAX(OrderId), 0) + 1
-            FROM dbo.TBL_TDS_MenuLists_Master WITH (TABLOCKX, HOLDLOCK);
+            IF @OrderId = 0
+            BEGIN
+                SELECT @OrderId = ISNULL(MAX(OrderId), 0) + 1
+                FROM dbo.TBL_TDS_MenuLists_Master
+                     WITH (TABLOCKX, HOLDLOCK);
+            END;
         END;
 
         IF @VId = 0
         BEGIN
+            -- Add Subprocess
             INSERT INTO dbo.TBL_TDS_MenuLists_Master
             (
                 Training,
@@ -143,58 +160,55 @@ BEGIN
             (
                 @Training,
                 @ProcessId,
-                @Path,
-                @StoredVideoId,
+                NULL,
+                @VideoId,
                 @VFlag,
                 @OrderId,
                 @ParentId,
                 1
             );
 
-            SET @ResultVId = CONVERT(INT, SCOPE_IDENTITY());
+            SET @VId = CONVERT(INT, SCOPE_IDENTITY());
         END
         ELSE
         BEGIN
+            -- Update Subprocess
             UPDATE dbo.TBL_TDS_MenuLists_Master
             SET Training = @Training,
                 ProcessTraining = @ProcessId,
-                VideoId = @StoredVideoId,
+                Path = NULL,
+                VideoId = @VideoId,
                 VFlag = @VFlag,
                 OrderId = @OrderId,
                 ParentId = @ParentId
-            WHERE VId = @VId;
+            WHERE VId = @VId
+              AND Active = 1;
 
-            SET @ResultVId = @VId;
+            IF @@ROWCOUNT = 0
+            BEGIN
+                ROLLBACK TRANSACTION;
+                RETURN;
+            END;
         END;
 
-        -- Final path requires the generated VId.
-        IF @IsVideo = 1
-            SET @Path = N'~/TDS/MainTDS/VideoTDS.aspx?SubId='
-                        + CONVERT(NVARCHAR(20), @ResultVId);
-        ELSE IF LOWER(@Training) = N'dashboard'
-            SET @Path = N'~/TDS/MainTDS/HomeTDS.aspx?SubId='
-                        + CONVERT(NVARCHAR(20), @ResultVId);
-        ELSE IF LOWER(@Training) = N'predomain questionare'
-            SET @Path = N'~/TDS/MainTDS/PreDomainTDS.aspx?SubId='
-                        + CONVERT(NVARCHAR(20), @ResultVId);
-        ELSE
-            SET @Path = N'~/TDS/MainTDS/'
-                        + REPLACE(@Training, N' ', N'')
-                        + N'.aspx?SubId='
-                        + CONVERT(NVARCHAR(20), @ResultVId);
-
-        UPDATE dbo.TBL_TDS_MenuLists_Master
-        SET Path = @Path
-        WHERE VId = @ResultVId;
-
-        SET @ResultCode = 1;
-
         COMMIT TRANSACTION;
+
+        -- Return Single Record
+        SELECT
+            VId,
+            Training,
+            ProcessTraining,
+            VideoId,
+            VFlag,
+            OrderId,
+            ParentId,
+            Active
+        FROM dbo.TBL_TDS_MenuLists_Master
+        WHERE VId = @VId;
+
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
             ROLLBACK TRANSACTION;
-
-        THROW;
     END CATCH;
 END;
