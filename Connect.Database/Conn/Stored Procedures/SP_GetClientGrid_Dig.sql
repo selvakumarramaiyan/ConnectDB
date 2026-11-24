@@ -1,10 +1,12 @@
-﻿CREATE   PROCEDURE [Conn].[SP_GetClientGrid_Dig]
+﻿
+CREATE PROCEDURE [Conn].[SP_GetClientGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
     @Search NVARCHAR(200) = NULL,
     @SortBy NVARCHAR(50) = 'ClientName',
-    @SortDirection NVARCHAR(4) = 'ASC'
+    @SortDirection NVARCHAR(4) = 'ASC',
+    @Active BIT = 1
 )
 AS
 BEGIN
@@ -30,13 +32,20 @@ BEGIN
     )
         SET @SortBy = 'ClientName';
 
+    DECLARE @OrderBy NVARCHAR(200) = QUOTENAME(@SortBy) + N' ' + @SortDirection + CASE WHEN @SortBy = 'ClientId'
+        THEN N''
+        ELSE N', ClientId ASC'
+    END;
+
     DECLARE @SQL NVARCHAR(MAX);
 
-    SET @SQL = N'   -- Filter clients once
+    SET @SQL = N'
+    -- Filter clients once
     SELECT *
     INTO #FilteredClients
     FROM [Conn].[TBL_CLIENT_DETAILS_LIST]
-    WHERE @Search IS NULL
+    WHERE (@Active IS NULL OR Active = @Active)
+      AND (@Search IS NULL
        OR ClientName LIKE ''%'' + @Search + ''%''
        OR Industry LIKE ''%'' + @Search + ''%''
        OR Address LIKE ''%'' + @Search + ''%''
@@ -49,13 +58,12 @@ BEGIN
        OR Contact_Last_Name LIKE ''%'' + @Search + ''%''
        OR Contact_Email LIKE ''%'' + @Search + ''%''
        OR Contact_Phone LIKE ''%'' + @Search + ''%''
-       OR TypeOfClient LIKE ''%'' + @Search + ''%'';
+       OR TypeOfClient LIKE ''%'' + @Search + ''%'');
 
     -- Client Grid Data
     SELECT *
     FROM #FilteredClients
-    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N',
-             ClientId ASC
+    ORDER BY ' + @OrderBy + N'
     OFFSET (@Page - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY;
 
@@ -66,40 +74,39 @@ BEGIN
 
     EXEC sp_executesql
         @SQL,
-        N'@Search NVARCHAR(200), @Page INT, @PageSize INT',
-        @Search, @Page, @PageSize;
+        N'@Search NVARCHAR(200), @Page INT, @PageSize INT, @Active BIT',
+        @Search, @Page, @PageSize, @Active;
 
     -- Grid columns
     SELECT Field, Header, Type, Sortable, SortKey
     FROM (VALUES
         ('clientId', 'Client ID', 'number', 1, 'ClientId'),
         ('clientName', 'Client Name', 'text', 1, 'ClientName'),
-        ('industry', 'Industry', 'text', 1, 'Industry'),
-        ('address', 'Address', 'text', 0, 'Address'),
-        ('city', 'City', 'text', 1, 'City'),
-        ('state', 'State', 'text', 1, 'State'),
-        ('zip', 'Zip', 'text', 1, 'Zip'),
-        ('phoneNo', 'Phone', 'text', 1, 'PhoneNo'),
-        ('logos', 'Logo', 'text', 0, 'Logos'),
-        ('status', 'Status', 'text', 1, 'Status'),
-        ('startDate', 'Start Date', 'date', 1, 'StartDate'),
-        ('endDate', 'End Date', 'date', 1, 'EndDate'),
-        ('active', 'Active', 'boolean', 1, 'Active'),
-        --('createdby', 'Created By', 'text', 1, 'Createdby'),
-        --('createddate', 'Created Date', 'date', 1, 'Createddate'),
+        --('industry', 'Industry', 'text', 1, 'Industry'),
+        --('address', 'Address', 'text', 0, 'Address'),
+        --('city', 'City', 'text', 1, 'City'),
+        --('state', 'State', 'text', 1, 'State'),
+        --('zip', 'Zip', 'text', 1, 'Zip'),
+        --('phoneNo', 'Phone', 'text', 1, 'PhoneNo'),
+        --('logos', 'Logo', 'text', 0, 'Logos'),
+        --('status', 'Status', 'text', 1, 'Status'),
+        ('startDate', 'Effective Date', 'date', 1, 'StartDate'),
+        --('endDate', 'End Date', 'date', 1, 'EndDate'),
+        --('active', 'Active', 'boolean', 1, 'Active'),
+        ('createdby', 'Created By', 'text', 1, 'Createdby'),
+        ('createddate', 'Created Date', 'date', 1, 'Createddate'),
         --('updatedby', 'Updated By', 'text', 1, 'Updatedby'),
         --('updateddate', 'Updated Date', 'date', 1, 'Updateddate'),
         --('contact_First_Name', 'Contact First Name', 'text', 1, 'Contact_First_Name'),
         --('contact_Last_Name', 'Contact Last Name', 'text', 1, 'Contact_Last_Name'),
-        ('contact_Email', 'Contact Email', 'text', 1, 'Contact_Email'),
-        ('contact_Phone', 'Contact Phone', 'text', 1, 'Contact_Phone'),
-        ('typeOfClient', 'Client Type', 'text', 1, 'TypeOfClient'),
-        ('contact_Updatedby', 'Contact Updated By', 'text', 1, 'Contact_Updatedby'),
-        ('contact_Updateddate', 'Contact Updated Date', 'date', 1, 'Contact_Updateddate')
-    ) C(Field, Header, Type, Sortable, SortKey);
+        --('contact_Email', 'Contact Email', 'text', 1, 'Contact_Email'),
+        --('contact_Phone', 'Contact Phone', 'text', 1, 'Contact_Phone'),
+        ('typeOfClient', 'Client Type', 'text', 1, 'TypeOfClient')
+        --,('contact_Updatedby', 'Contact Updated By', 'text', 1, 'Contact_Updatedby'),
+        --('contact_Updateddate', 'Contact Updated Date', 'date', 1, 'Contact_Updateddate')
+    ) C(Field, Header, Type, Sortable, SortKey);    
 
     -- Grid actions
-  
     SELECT *
     FROM (VALUES
         ('View', 'link', 'viewClient', NULL, NULL, NULL, 'pi pi-eye'),
@@ -107,5 +114,12 @@ BEGIN
         ('Deactivate', 'button', 'deactivateClient',
             'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
     ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+
+    -- Grid filters (4th result set)
+    SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue
+    FROM (VALUES
+        ('active', 'Active Only', 'checkbox', CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,
+            CAST(ISNULL(CAST(@Active AS INT), 0) AS NVARCHAR(50)))
+    ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
 
 END;

@@ -5,17 +5,15 @@ CREATE PROCEDURE [Conn].[SP_GetUserGrid_Dig]
     @PageSize INT = 10,
     @Search NVARCHAR(200) = NULL,
     @SortBy NVARCHAR(50) = 'Username',
-    @SortDirection NVARCHAR(4) = 'ASC'
+    @SortDirection NVARCHAR(4) = 'ASC',
+    @Active BIT = null
 )
 AS
 BEGIN
     SET NOCOUNT ON;
 
     -- Pagination validation
-    SET @Page = CASE
-                    WHEN @Page < 1 THEN 1
-                    ELSE @Page
-                END;
+    SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
 
     SET @PageSize = CASE
                         WHEN @PageSize < 1 THEN 10
@@ -25,41 +23,27 @@ BEGIN
 
     SET @Search = NULLIF(LTRIM(RTRIM(@Search)), '');
 
-    SET @SortDirection =
-        CASE
-            WHEN UPPER(@SortDirection) = 'DESC' THEN 'DESC'
-            ELSE 'ASC'
-        END;
+    SET @SortDirection = CASE
+                            WHEN UPPER(@SortDirection) = 'DESC' THEN 'DESC'
+                            ELSE 'ASC'
+                         END;
+
 
     -- Allowed sorting columns
     IF @SortBy NOT IN
     (
-        'User_ID',
-        'Username',
-        'First_Name',
-        'Last_Name',
-        'Title',
-        'Email',
-        'Phone',
-        'Is_Manager',
-        'Role_Id',
-        'Active',
-        'Createddate',
-        'Updateddate',
-        'Login_Status',
-        'Location',
-        'DOJ',
-        'ShiftType',
-        'IsMIS',
-        'Entity',
-        'IsSPLI',
-        'RoleName',
-        'ReportingManagerName',
-        'SuperManagerName'
+        'User_ID', 'Username', 'First_Name', 'Last_Name', 'Title',
+        'Email', 'Phone', 'Is_Manager', 'Role_Id', 'Active',
+        'Createddate', 'Updateddate', 'Login_Status', 'Location',
+        'DOJ', 'ShiftType', 'IsMIS', 'Entity', 'IsSPLI',
+        'RoleName', 'ReportingManagerName', 'SuperManagerName'
     )
     BEGIN
         SET @SortBy = 'Username';
     END;
+    DECLARE @OrderBy NVARCHAR(200) =
+    QUOTENAME(@SortBy) + N' ' + @SortDirection
+    + CASE WHEN @SortBy = 'User_ID' THEN N'' ELSE N', User_ID ASC' END;
 
     DECLARE @SQL NVARCHAR(MAX);
 
@@ -103,6 +87,8 @@ BEGIN
         U.Entity,
         U.IsSPLI,
         U.PA,
+        U.IsMFA,
+        U.EmailNotify,
         U.RoleName
 
     INTO #FilteredUsers
@@ -115,7 +101,9 @@ BEGIN
     LEFT JOIN [Conn].[TBL_USERS_MASTERS] SM
         ON RM.Reporting_manager = SM.User_ID
 
-    WHERE
+    WHERE (@Active IS NULL OR U.Active = @Active)
+    AND
+    (
         @Search IS NULL
 
         OR U.Username LIKE ''%'' + @Search + ''%''
@@ -141,13 +129,13 @@ BEGIN
         -- Super Manager Search
         OR SM.First_Name LIKE ''%'' + @Search + ''%''
         OR SM.Last_Name LIKE ''%'' + @Search + ''%''
-        OR CONCAT(SM.First_Name, '' '', SM.Last_Name) LIKE ''%'' + @Search + ''%'';
+        OR CONCAT(SM.First_Name, '' '', SM.Last_Name) LIKE ''%'' + @Search + ''%''
+    );
 
     -- User Grid Data
     SELECT *
     FROM #FilteredUsers
-    ORDER BY ' + QUOTENAME(@SortBy) + N' ' + @SortDirection + N'
-
+    ORDER BY ' + @OrderBy + N'
     OFFSET (@Page - 1) * @PageSize ROWS
     FETCH NEXT @PageSize ROWS ONLY;
 
@@ -158,11 +146,11 @@ BEGIN
 
     EXEC sp_executesql
         @SQL,
-        N'@Search NVARCHAR(200), @Page INT, @PageSize INT',
+        N'@Search NVARCHAR(200), @Page INT, @PageSize INT, @Active BIT',
         @Search = @Search,
         @Page = @Page,
-        @PageSize = @PageSize;
-
+        @PageSize = @PageSize,
+        @Active = @Active;
 
     -- Grid Columns
     SELECT Field, Header, Type, Sortable, SortKey
@@ -176,20 +164,19 @@ BEGIN
         ('phone', 'Phone', 'text', 1, 'Phone'),
         ('roleName', 'Role', 'text', 1, 'RoleName'),
         ('reportingManagerName', 'Reporting Manager', 'text', 1, 'ReportingManagerName'),
-        ('superManagerName', 'Super Manager', 'text', 1, 'SuperManagerName'),
+        --('superManagerName', 'Super Manager', 'text', 1, 'SuperManagerName'),
         ('isManager', 'Manager', 'boolean', 1, 'Is_Manager'),
-        ('location', 'Location', 'text', 1, 'Location'),
-        ('entity', 'Entity', 'text', 1, 'Entity'),
-        ('loginStatus', 'Login Status', 'text', 1, 'Login_Status'),
-        ('doj', 'Date of Joining', 'date', 1, 'DOJ'),
-        ('shiftType', 'Shift Type', 'text', 1, 'ShiftType'),
-        ('active', 'Active', 'boolean', 1, 'Active'),
-        ('createddate', 'Created Date', 'date', 1, 'Createddate'),
-        ('updateddate', 'Updated Date', 'date', 1, 'Updateddate')
+        ('location', 'Location', 'text', 1, 'Location')
+        --,('entity', 'Entity', 'text', 1, 'Entity'),
+       -- ('loginStatus', 'Login Status', 'text', 1, 'Login_Status'),
+        --('doj', 'Date of Joining', 'date', 1, 'DOJ'),
+        --('shiftType', 'Shift Type', 'text', 1, 'ShiftType'),
+        --('active', 'Active', 'boolean', 1, 'Active'),
+        --('createddate', 'Created Date', 'date', 1, 'Createddate'),
+       -- ('updateddate', 'Updated Date', 'date', 1, 'Updateddate')
     ) C(Field, Header, Type, Sortable, SortKey);
 
-
-    -- Grid Actions
+     -- Grid Actions
     SELECT *
     FROM (VALUES
         ('View', 'link', 'viewUser', NULL, NULL, NULL, 'pi pi-eye'),
@@ -197,5 +184,13 @@ BEGIN
         ('Deactivate', 'button', 'deactivateUser',
             'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
     ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+
+    -- Grid Filters (4th result set)
+    SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue
+    FROM (VALUES
+        ('active', 'Active Only', 'checkbox', CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,1)         
+    ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
+
+   
 
 END;
