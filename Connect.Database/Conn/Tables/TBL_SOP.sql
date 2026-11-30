@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_SOP] (
+﻿CREATE TABLE [Conn].[TBL_SOP] (
     [SOPID]         INT            IDENTITY (1, 1) NOT NULL,
     [CID]           INT            NULL,
     [Client]        NVARCHAR (500) NULL,

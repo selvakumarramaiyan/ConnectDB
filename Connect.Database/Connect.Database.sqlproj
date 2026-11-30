@@ -89,7 +89,6 @@
     <Build Include="dbo\Tables\TBL_Subprocess_Video_Library.sql" />
     <Build Include="dbo\Tables\TBL_STATUS_DETAILS.sql" />
     <Build Include="dbo\Tables\TBL_SOP_Info.sql" />
-    <Build Include="dbo\Tables\TBL_SOP.sql" />
     <Build Include="dbo\Tables\Tbl_SoftSkills_Download_Info.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_UserQuestion.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_ThirdAttemptApproval.sql" />
@@ -299,6 +298,10 @@
     <Build Include="Security\BenRec.sql" />
     <Build Include="LearnHub\Stored Procedures\sp_Save_TDS_Module_Dig.sql" />
     <Build Include="LearnHub\Stored Procedures\sp_Save_TDS_Subprocess_Dig.sql" />
+    <Build Include="Conn\Tables\TBL_TDS_Video_Playback_Dig.sql" />
+    <Build Include="LearnHub\Stored Procedures\sp_Update_TDS_VideoPlayback_Dig.sql" />
+    <Build Include="LearnHub\Stored Procedures\sp_Complete_TDS_VideoPlayback_Dig.sql" />
+    <Build Include="LearnHub\Stored Procedures\sp_Get_TDS_VideoCertificateProgress_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetCAPALogGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetUserGrid_Dig.sql" />
@@ -307,6 +310,7 @@
     <Build Include="Conn\Tables\TBL_CAPA_LOG.sql" />
     <Build Include="Conn\Tables\Tbl_MiscellaneousMaster_Dig.sql" />
     <Build Include="Conn\Tables\TBL_ROLETYPES.sql" />
+    <Build Include="Conn\Tables\TBL_SOP.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
