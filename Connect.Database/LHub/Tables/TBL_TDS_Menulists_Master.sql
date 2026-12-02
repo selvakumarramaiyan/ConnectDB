@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_TDS_Menulists_Master] (
+﻿CREATE TABLE [LHub].[TBL_TDS_Menulists_Master] (
     [VId]             INT            IDENTITY (1, 1) NOT NULL,
     [Training]        NVARCHAR (100) NULL,
     [ProcessTraining] INT            NULL,

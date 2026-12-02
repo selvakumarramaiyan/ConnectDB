@@ -4,7 +4,7 @@
     Created Date : 2026-11-24
     Modified Date: 2026-11-25
 
-    Procedure    : dbo.sp_Complete_TDS_VideoPlayback_Dig
+    Procedure    : LHub.sp_Complete_TDS_VideoPlayback_Dig
 
     Description  :
         Atomically validates completed playback and records
@@ -20,7 +20,7 @@
         6. Preserved existing API response structure.
 */
 
-CREATE PROCEDURE dbo.sp_Complete_TDS_VideoPlayback_Dig
+CREATE PROCEDURE LHub.sp_Complete_TDS_VideoPlayback_Dig
 (
     @PlaybackId UNIQUEIDENTIFIER,
     @UserId INT,
@@ -49,7 +49,7 @@ BEGIN
             @Duration = DurationSeconds,
             @MaxPosition = MaxValidatedPosition,
             @LastHeartbeatUtc = LastHeartbeatUtc
-        FROM dbo.TBL_TDS_Video_Playback_Dig
+        FROM LHub.TBL_TDS_Video_Playback_Dig
             WITH (UPDLOCK, HOLDLOCK)
         WHERE PlaybackId = @PlaybackId
           AND UserId = @UserId
@@ -87,7 +87,7 @@ BEGIN
         IF NOT EXISTS
         (
             SELECT 1
-            FROM dbo.TBL_TDS_MenuLists_Master
+            FROM LHub.TBL_TDS_MenuLists_Master
             WHERE VId = @VId
               AND ProcessTraining = @TrackedProcessId
               AND VFlag = 1
@@ -114,7 +114,7 @@ BEGIN
         IF NOT EXISTS
         (
             SELECT 1
-            FROM dbo.TBL_TDS_Video_Completion
+            FROM LHub.TBL_TDS_Video_Completion
                 WITH (UPDLOCK, HOLDLOCK)
             WHERE UserId = @UserId
               AND VId = @VId
@@ -122,7 +122,7 @@ BEGIN
         )
         BEGIN
 
-            INSERT INTO dbo.TBL_TDS_Video_Completion
+            INSERT INTO LHub.TBL_TDS_Video_Completion
             (
                 UserId,
                 VId,
@@ -140,7 +140,7 @@ BEGIN
         END;
 
         -- STEP 5: Mark playback session as completed.
-        UPDATE dbo.TBL_TDS_Video_Playback_Dig
+        UPDATE LHub.TBL_TDS_Video_Playback_Dig
         SET
             IsCompleted = 1
         WHERE PlaybackId = @PlaybackId

@@ -2,7 +2,7 @@
 /*
     Created By   : Vasudevan M
     Created Date : 2026-11-24
-    Procedure    : dbo.sp_Update_TDS_VideoPlayback_Dig
+    Procedure    : LHub.sp_Update_TDS_VideoPlayback_Dig
 
     Purpose:
         Validates playback progression using server time.
@@ -19,7 +19,7 @@
         protocol for stronger anti-skipping guarantees.
 */
 
-CREATE PROCEDURE dbo.sp_Update_TDS_VideoPlayback_Dig
+CREATE PROCEDURE LHub.sp_Update_TDS_VideoPlayback_Dig
 (
     @PlaybackId UNIQUEIDENTIFIER,
     @UserId INT,
@@ -51,7 +51,7 @@ BEGIN
             @LastPosition = LastPosition,
             @MaxPosition = MaxValidatedPosition,
             @LastHeartbeatUtc = LastHeartbeatUtc
-        FROM dbo.TBL_TDS_Video_Playback_Dig
+        FROM LHub.TBL_TDS_Video_Playback_Dig
             WITH (UPDLOCK, HOLDLOCK)
         WHERE PlaybackId = @PlaybackId
           AND UserId = @UserId
@@ -79,7 +79,7 @@ BEGIN
            OR @CurrentTime < 0
            OR @CurrentTime > @Duration + 2
         BEGIN
-            UPDATE dbo.TBL_TDS_Video_Playback_Dig
+            UPDATE LHub.TBL_TDS_Video_Playback_Dig
             SET IsValid = 0
             WHERE PlaybackId = @PlaybackId;
 
@@ -109,7 +109,7 @@ BEGIN
         IF @ElapsedSeconds < 0
            OR @PositionDifference > @ElapsedSeconds + 2.0
         BEGIN
-            UPDATE dbo.TBL_TDS_Video_Playback_Dig
+            UPDATE LHub.TBL_TDS_Video_Playback_Dig
             SET IsValid = 0
             WHERE PlaybackId = @PlaybackId;
 
@@ -124,7 +124,7 @@ BEGIN
         END;
 
         -- Update accepted playback progress.
-        UPDATE dbo.TBL_TDS_Video_Playback_Dig
+        UPDATE LHub.TBL_TDS_Video_Playback_Dig
         SET
             LastPosition = @CurrentTime,
 
