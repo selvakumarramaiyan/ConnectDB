@@ -4,7 +4,7 @@
     Created Date  : 2026-11-24
     Modified Date : 2026-11-25
 
-    Procedure     : dbo.sp_Get_TDS_VideoCertificateProgress_Dig
+    Procedure     : LHub.sp_Get_TDS_VideoCertificateProgress_Dig
 
     Description   :
         Retrieves an employee's tracked video completion
@@ -18,7 +18,7 @@
         4. Preserves existing API response structure.
 */
 
-CREATE PROCEDURE dbo.sp_Get_TDS_VideoCertificateProgress_Dig
+CREATE PROCEDURE LHub.sp_Get_TDS_VideoCertificateProgress_Dig
 (
     @UserId INT,
     @TrackedProcessId INT
@@ -52,7 +52,7 @@ BEGIN
     SELECT DISTINCT
         M.VId
     INTO #RequiredVideos
-    FROM dbo.TBL_TDS_MenuLists_Master M
+    FROM LHub.TBL_TDS_MenuLists_Master M
     WHERE M.ProcessTraining = @TrackedProcessId
       AND M.VFlag = 1
       AND M.Active = 1
@@ -68,7 +68,7 @@ BEGIN
     SELECT
         @CompletedCount = COUNT(DISTINCT VC.VId),
         @CompletionDate = MAX(VC.CompletedOn)
-    FROM dbo.TBL_TDS_Video_Completion VC
+    FROM LHub.TBL_TDS_Video_Completion VC
     INNER JOIN #RequiredVideos RV
         ON RV.VId = VC.VId
     WHERE VC.UserId = @UserId

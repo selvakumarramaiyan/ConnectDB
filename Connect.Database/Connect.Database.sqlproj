@@ -68,8 +68,9 @@
     <Folder Include="Conn\Stored Procedures\" />
     <Folder Include="Scripts" />
     <Folder Include="Scripts\SeedData" />
-    <Folder Include="LearnHub" />
-    <Folder Include="LearnHub\Stored Procedures" />
+    <Folder Include="LHub" />
+    <Folder Include="LHub\Stored Procedures" />
+    <Folder Include="LHub\Tables" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
@@ -80,12 +81,10 @@
     <Build Include="dbo\Tables\TBL_User_Module_Request.sql" />
     <Build Include="dbo\Tables\TBL_USER_LMS_ASSIGN.sql" />
     <Build Include="dbo\Tables\TBL_TICKETS.sql" />
-    <Build Include="dbo\Tables\TBL_TDS_Video_Completion.sql" />
     <Build Include="dbo\Tables\TBL_TDS_Result_Details.sql" />
     <Build Include="dbo\Tables\TBL_TDS_Question_Ans_Master.sql" />
     <Build Include="dbo\Tables\TBL_TDS_Question_Ans_Details.sql" />
     <Build Include="dbo\Tables\TBL_TDS_Menulists_Users.sql" />
-    <Build Include="dbo\Tables\TBL_TDS_Menulists_Master.sql" />
     <Build Include="dbo\Tables\TBL_Subprocess_Video_Library.sql" />
     <Build Include="dbo\Tables\TBL_STATUS_DETAILS.sql" />
     <Build Include="dbo\Tables\TBL_SOP_Info.sql" />
@@ -105,7 +104,6 @@
     <Build Include="dbo\Tables\TBL_Security_Protocol_Users.sql" />
     <Build Include="dbo\Tables\TBL_Security_Protocol_Master.sql" />
     <Build Include="dbo\Tables\TBL_SEARCH_DETAILS.sql" />
-    <Build Include="dbo\Tables\TBL_ROLETYPES.sql" />
     <Build Include="dbo\Tables\TBL_Result_Details_History.sql" />
     <Build Include="dbo\Tables\TBL_Result_Details.sql" />
     <Build Include="dbo\Tables\TBL_Question_Ans_Master.sql" />
@@ -147,8 +145,6 @@
     <Build Include="dbo\Tables\TBL_Dashboard_AvgTime.sql" />
     <Build Include="dbo\Tables\TBL_CourseProgress_Count.sql" />
     <Build Include="dbo\Tables\TBL_CAPA_TASK_TYPE_MASTER.sql" />
-    <Build Include="dbo\Tables\TBL_CAPA_LOG.sql" />
-    <Build Include="dbo\Tables\TBL_CAPA_ERROR_MASTER.sql" />
     <Build Include="dbo\Tables\Tbl_CalenderEvent.sql" />
     <Build Include="dbo\Tables\TBL_BILLING_MASTER.sql" />
     <Build Include="dbo\Tables\TBL_BILLING_DETAILS.sql" />
@@ -294,14 +290,11 @@
     <Build Include="Conn\Tables\Tbl_RefreshToken_Dig.sql" />
     <Build Include="Conn\Tables\TBL_USER_CLIENT_ASSIGN_AVAILABILITY.sql" />
     <Build Include="Conn\Tables\TBL_USER_CLIENT_ASSIGN.sql" />
-    <Build Include="Security\Connect.sql" />
-    <Build Include="Security\BenRec.sql" />
-    <Build Include="LearnHub\Stored Procedures\sp_Save_TDS_Module_Dig.sql" />
-    <Build Include="LearnHub\Stored Procedures\sp_Save_TDS_Subprocess_Dig.sql" />
-    <Build Include="Conn\Tables\TBL_TDS_Video_Playback_Dig.sql" />
-    <Build Include="LearnHub\Stored Procedures\sp_Update_TDS_VideoPlayback_Dig.sql" />
-    <Build Include="LearnHub\Stored Procedures\sp_Complete_TDS_VideoPlayback_Dig.sql" />
-    <Build Include="LearnHub\Stored Procedures\sp_Get_TDS_VideoCertificateProgress_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Save_TDS_Module_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Save_TDS_Subprocess_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Update_TDS_VideoPlayback_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Complete_TDS_VideoPlayback_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Get_TDS_VideoCertificateProgress_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetCAPALogGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetUserGrid_Dig.sql" />
@@ -311,6 +304,15 @@
     <Build Include="Conn\Tables\Tbl_MiscellaneousMaster_Dig.sql" />
     <Build Include="Conn\Tables\TBL_ROLETYPES.sql" />
     <Build Include="Conn\Tables\TBL_SOP.sql" />
+    <Build Include="LHub\Tables\TBL_TDS_Menulists_Master.sql" />
+    <Build Include="LHub\Tables\TBL_TDS_Video_Completion.sql" />
+    <Build Include="LHub\Tables\TBL_TDS_Video_Playback_Dig.sql" />
+    <Build Include="Security\LHub.sql" />
+    <Build Include="Security\PConn.sql" />
+    <None Include="Scripts\DropTables.sql" />
+    <None Include="Scripts\DropSps.sql" />
+    <None Include="Scripts\SchemaUpdate.sql" />
+    <None Include="Scripts\MasterTablesDataMapping.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

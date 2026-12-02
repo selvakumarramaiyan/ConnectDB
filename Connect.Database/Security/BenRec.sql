@@ -1,3 +1,0 @@
-﻿CREATE SCHEMA [BenRec]
-    AUTHORIZATION [dbo];
-

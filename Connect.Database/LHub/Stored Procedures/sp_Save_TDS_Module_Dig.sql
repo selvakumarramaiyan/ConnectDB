@@ -1,7 +1,7 @@
 /*
     Created By    : Vasudevan M
     Created Date  : 2026-11-24
-    Procedure     : dbo.sp_Save_TDS_Module_Dig
+    Procedure     : LHub.sp_Save_TDS_Module_Dig
 
     Description   :
         Creates or updates Soft Skills training Modules
@@ -9,7 +9,7 @@
 
         Validates the selected Process, maintains the
         Process-Module hierarchy, and stores Module details
-        in dbo.TBL_TDS_MenuLists_Master.
+        in LHub.TBL_TDS_MenuLists_Master.
 
     Functionality :
         1. Creates a new Module when @VId = 0.
@@ -26,7 +26,7 @@
         @ProcessId - Parent Process ID.
         @Training  - Module name.
 
-    Table        : dbo.TBL_TDS_MenuLists_Master
+    Table        : LHub.TBL_TDS_MenuLists_Master
     Module       : CONNECT - Learn Hub - Soft Skills
 
     Notes        :
@@ -42,7 +42,7 @@
     Modification  :
 */
 
-CREATE PROCEDURE dbo.sp_Save_TDS_Module_Dig
+CREATE PROCEDURE LHub.sp_Save_TDS_Module_Dig
 (
     @VId INT = 0,
     @ProcessId INT,
@@ -61,7 +61,7 @@ BEGIN
     IF NOT EXISTS
     (
         SELECT 1
-        FROM dbo.TBL_TDS_MenuLists_Master
+        FROM LHub.TBL_TDS_MenuLists_Master
         WHERE VId = @ProcessId
           AND ProcessTraining IS NULL
           AND ParentId IS NULL
@@ -74,7 +74,7 @@ BEGIN
 
         IF @VId = 0
         BEGIN
-            INSERT INTO dbo.TBL_TDS_MenuLists_Master
+            INSERT INTO LHub.TBL_TDS_MenuLists_Master
             (
                 Training,
                 ProcessTraining,
@@ -101,7 +101,7 @@ BEGIN
         END
         ELSE
         BEGIN
-            UPDATE dbo.TBL_TDS_MenuLists_Master
+            UPDATE LHub.TBL_TDS_MenuLists_Master
             SET Training = @Training
             WHERE VId = @VId
               AND ProcessTraining = @ProcessId
@@ -125,7 +125,7 @@ BEGIN
             ProcessTraining,
             ParentId,
             Active
-        FROM dbo.TBL_TDS_MenuLists_Master
+        FROM LHub.TBL_TDS_MenuLists_Master
         WHERE VId = @VId;
 
     END TRY

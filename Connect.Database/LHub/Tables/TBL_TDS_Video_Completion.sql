@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_TDS_Video_Completion] (
+﻿CREATE TABLE [LHub].[TBL_TDS_Video_Completion] (
     [Id]          INT      IDENTITY (1, 1) NOT NULL,
     [UserId]      INT      NOT NULL,
     [VId]         INT      NOT NULL,

@@ -1,11 +1,11 @@
 /*
     Created By    : Vasudevan M
     Created Date  : 2026-11-24
-    Procedure     : dbo.sp_Save_TDS_Subprocess_Dig
+    Procedure     : LHub.sp_Save_TDS_Subprocess_Dig
 
     Description   :
         Creates or updates Soft Skills training SubProcesses
-        in dbo.TBL_TDS_MenuLists_Master for the CONNECT Learn Hub.
+        in LHub.TBL_TDS_MenuLists_Master for the CONNECT Learn Hub.
 
         Validates the selected Process and optional Module,
         manages video training details, and maintains the
@@ -30,7 +30,7 @@
         @IsVideo   - Indicates whether the SubProcess contains a video.
         @VideoId   - Video ID, required when @IsVideo = 1.
 
-    Table        : dbo.TBL_TDS_MenuLists_Master
+    Table        : LHub.TBL_TDS_MenuLists_Master
     Module       : CONNECT - Learn Hub - Soft Skills
 
     Notes        :
@@ -45,7 +45,7 @@
     Modification  :
 */
 
-CREATE PROCEDURE dbo.sp_Save_TDS_Subprocess_Dig
+CREATE PROCEDURE LHub.sp_Save_TDS_Subprocess_Dig
 (
     @VId INT = 0,
     @ProcessId INT,
@@ -75,7 +75,7 @@ BEGIN
     IF NOT EXISTS
     (
         SELECT 1
-        FROM dbo.TBL_TDS_MenuLists_Master
+        FROM LHub.TBL_TDS_MenuLists_Master
         WHERE VId = @ProcessId
           AND ProcessTraining IS NULL
           AND ParentId IS NULL
@@ -88,7 +88,7 @@ BEGIN
        AND NOT EXISTS
        (
            SELECT 1
-           FROM dbo.TBL_TDS_MenuLists_Master
+           FROM LHub.TBL_TDS_MenuLists_Master
            WHERE VId = @ModuleId
              AND ProcessTraining = @ProcessId
              AND ParentId = @ProcessId
@@ -112,7 +112,7 @@ BEGIN
            AND NOT EXISTS
            (
                SELECT 1
-               FROM dbo.TBL_TDS_MenuLists_Master
+               FROM LHub.TBL_TDS_MenuLists_Master
                WHERE VId = @VId
                  AND ProcessTraining IS NOT NULL
                  AND VFlag IS NOT NULL
@@ -129,7 +129,7 @@ BEGIN
             IF @VId > 0
             BEGIN
                 SELECT @OrderId = ISNULL(OrderId, 0)
-                FROM dbo.TBL_TDS_MenuLists_Master
+                FROM LHub.TBL_TDS_MenuLists_Master
                 WHERE VId = @VId
                   AND VFlag = 1;
             END;
@@ -137,7 +137,7 @@ BEGIN
             IF @OrderId = 0
             BEGIN
                 SELECT @OrderId = ISNULL(MAX(OrderId), 0) + 1
-                FROM dbo.TBL_TDS_MenuLists_Master
+                FROM LHub.TBL_TDS_MenuLists_Master
                      WITH (TABLOCKX, HOLDLOCK);
             END;
         END;
@@ -145,7 +145,7 @@ BEGIN
         IF @VId = 0
         BEGIN
             -- Add Subprocess
-            INSERT INTO dbo.TBL_TDS_MenuLists_Master
+            INSERT INTO LHub.TBL_TDS_MenuLists_Master
             (
                 Training,
                 ProcessTraining,
@@ -173,7 +173,7 @@ BEGIN
         ELSE
         BEGIN
             -- Update Subprocess
-            UPDATE dbo.TBL_TDS_MenuLists_Master
+            UPDATE LHub.TBL_TDS_MenuLists_Master
             SET Training = @Training,
                 ProcessTraining = @ProcessId,
                 Path = NULL,
@@ -203,7 +203,7 @@ BEGIN
             OrderId,
             ParentId,
             Active
-        FROM dbo.TBL_TDS_MenuLists_Master
+        FROM LHub.TBL_TDS_MenuLists_Master
         WHERE VId = @VId;
 
     END TRY

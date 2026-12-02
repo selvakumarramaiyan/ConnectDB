@@ -2,7 +2,7 @@
 /*
     Created By   : Vasudevan M
     Created Date : 2026-11-24
-    Table        : dbo.TBL_TDS_Video_Playback_Dig
+    Table        : LHub.TBL_TDS_Video_Playback_Dig
 
     Description  :
         Maintains authenticated employee playback sessions,
@@ -10,7 +10,7 @@
         and completion status for CONNECT Learn Hub.
 */
 
-CREATE TABLE dbo.TBL_TDS_Video_Playback_Dig
+CREATE TABLE LHub.TBL_TDS_Video_Playback_Dig
 (
     PlaybackId UNIQUEIDENTIFIER NOT NULL,
 
@@ -51,7 +51,7 @@ CREATE TABLE dbo.TBL_TDS_Video_Playback_Dig
 GO
 
 CREATE INDEX IX_TDS_Playback_UserVideo_Dig
-ON dbo.TBL_TDS_Video_Playback_Dig
+ON LHub.TBL_TDS_Video_Playback_Dig
 (
     UserId,
     VId,

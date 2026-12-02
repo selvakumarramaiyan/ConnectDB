@@ -1,0 +1,2 @@
+CREATE SCHEMA [LHub]
+    AUTHORIZATION [dbo];
