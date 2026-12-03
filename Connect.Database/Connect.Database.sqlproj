@@ -313,6 +313,7 @@
     <None Include="Scripts\DropSps.sql" />
     <None Include="Scripts\SchemaUpdate.sql" />
     <None Include="Scripts\MasterTablesDataMapping.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Get_TDS_Dashboard_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

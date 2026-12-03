@@ -65,6 +65,7 @@ GO
 -- Move Tables from dbo to LHub
 ALTER SCHEMA [LHub] TRANSFER [dbo].[TBL_TDS_MenuLists_Master];
 ALTER SCHEMA [LHub] TRANSFER [dbo].[TBL_TDS_Video_Completion];
+ALTER SCHEMA [LHub] TRANSFER [dbo].[Tbl_SoftSkills_Download_Info];
 
 GO
 
