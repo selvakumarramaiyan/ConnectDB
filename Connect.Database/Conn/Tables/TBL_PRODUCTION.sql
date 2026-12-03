@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_PRODUCTION] (
+﻿CREATE TABLE [Conn].[TBL_PRODUCTION] (
     [ProductionID]                 INT             IDENTITY (1, 1) NOT NULL,
     [Client_ID]                    INT             NULL,
     [User_ID]                      INT             NULL,
@@ -60,45 +60,51 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IDX_PROD_QC]
-    ON [dbo].[TBL_PRODUCTION]([QC_Createdby] ASC);
+    ON [Conn].[TBL_PRODUCTION]([QC_Createdby] ASC);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IDX_PROD_DATE]
-    ON [dbo].[TBL_PRODUCTION]([Processed_date] ASC);
+    ON [Conn].[TBL_PRODUCTION]([Processed_date] ASC);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IDX_PROD_CLIENT]
-    ON [dbo].[TBL_PRODUCTION]([Client_ID] ASC);
+    ON [Conn].[TBL_PRODUCTION]([Client_ID] ASC);
 
 
 GO
 CREATE NONCLUSTERED INDEX [INDEX_PROD_ClientIDProcessDateNBY]
-    ON [dbo].[TBL_PRODUCTION]([Active] ASC)
+    ON [Conn].[TBL_PRODUCTION]([Active] ASC)
     INCLUDE([Client_ID], [Processed_date], [Processed_By]);
 
 
 GO
 CREATE NONCLUSTERED INDEX [NonClutster_TBL_PRODUCTION_Active]
-    ON [dbo].[TBL_PRODUCTION]([Active] ASC)
+    ON [Conn].[TBL_PRODUCTION]([Active] ASC)
     INCLUDE([Client_ID], [Processed_date], [Count], [Processed_By], [Process_Min]);
 
 
 GO
 CREATE NONCLUSTERED INDEX [<Name of Missing Index, sysname,>]
-    ON [dbo].[TBL_PRODUCTION]([Client_ID] ASC, [Active] ASC)
+    ON [Conn].[TBL_PRODUCTION]([Client_ID] ASC, [Active] ASC)
     INCLUDE([Processed_date], [Process], [SubProcess], [Process_Min]);
 
 
 GO
+CREATE NONCLUSTERED INDEX [IX_TBL_PRODUCTION_Grid_ClientDate_Dig]
+    ON [Conn].[TBL_PRODUCTION]([Client_ID] ASC, [Active] ASC, [Processed_date] ASC)
+    INCLUDE([Processed_By], [QC_Createdby], [Process], [SubProcess], [Status]);
+
+
+GO
 CREATE NONCLUSTERED INDEX [IX_TBL_PRODUCTION_QCReport]
-    ON [dbo].[TBL_PRODUCTION]([QC_Createddate] ASC, [QC_Createdby] ASC)
+    ON [Conn].[TBL_PRODUCTION]([QC_Createddate] ASC, [QC_Createdby] ASC)
     INCLUDE([Active], [QC_Time]) WHERE ([Active]=(1) AND [QC_CreatedBy] IS NOT NULL);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IX_TBL_PRODUCTION_Report_DateClient]
-    ON [dbo].[TBL_PRODUCTION]([Active] ASC, [Processed_date] ASC, [Client_ID] ASC, [QC_Createdby] ASC)
+    ON [Conn].[TBL_PRODUCTION]([Active] ASC, [Processed_date] ASC, [Client_ID] ASC, [QC_Createdby] ASC)
     INCLUDE([ProductionID], [Received_date], [Activity_ID], [EE_Name], [Client_Name_Email_Subject], [Start_Time], [End_Time], [Process_time], [Process_Comments], [Status], [QC_Start], [QC_End], [QC_Time], [Audit_Error], [Audit_Error_Count], [Issue_Description], [Audit_Status], [Count]);
 
