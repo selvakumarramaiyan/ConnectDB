@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_CAPA_LOG] (
+﻿CREATE TABLE [Conn].[TBL_CAPA_LOG] (
     [CAPAID]             BIGINT         IDENTITY (1, 1) NOT NULL,
     [ReferenceID]        BIGINT         NULL,
     [IssueType]          VARCHAR (20)   NOT NULL,
@@ -44,15 +44,15 @@
 
 GO
 CREATE NONCLUSTERED INDEX [IX_TBL_CAPA_LOG_ClientId]
-    ON [dbo].[TBL_CAPA_LOG]([ClientId] ASC);
+    ON [Conn].[TBL_CAPA_LOG]([ClientId] ASC);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IX_TBL_CAPA_LOG_IssueDate]
-    ON [dbo].[TBL_CAPA_LOG]([IssueDate] ASC);
+    ON [Conn].[TBL_CAPA_LOG]([IssueDate] ASC);
 
 
 GO
 CREATE NONCLUSTERED INDEX [IX_TBL_CAPA_LOG_Active_Status]
-    ON [dbo].[TBL_CAPA_LOG]([Active] ASC, [Status] ASC);
+    ON [Conn].[TBL_CAPA_LOG]([Active] ASC, [Status] ASC);
 
