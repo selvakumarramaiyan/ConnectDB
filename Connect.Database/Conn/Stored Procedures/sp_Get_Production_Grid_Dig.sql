@@ -1,4 +1,4 @@
-﻿CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+﻿CREATE OR ALTER PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
@@ -233,7 +233,9 @@ BEGIN
           OR P.Client_Name_Email_Subject LIKE '%' + @Search + '%'
           OR P.Task_Type LIKE '%' + @Search + '%'
           OR P.BDM LIKE '%' + @Search + '%'
-      );
+      )
+      OPTION (RECOMPILE);
+
 
     CREATE UNIQUE CLUSTERED INDEX IX_FilteredProduction_ID
         ON #FilteredProduction (ProductionID DESC);
@@ -615,3 +617,4 @@ BEGIN
        OR (F.ClientScope = 6 AND @ClientId = 6)
     ORDER BY F.SortOrder;
 END;
+GO
