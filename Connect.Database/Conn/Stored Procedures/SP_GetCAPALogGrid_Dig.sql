@@ -258,25 +258,27 @@ BEGIN
         ('capaId', 'CAPA ID', 'number', 1, 'CAPAID'),
         ('referenceId', 'Reference ID', 'number', 1, 'ReferenceID'),
         ('issueType', 'Issue Type', 'text', 1, 'IssueType'),
-        ('errorCategory', 'Error Category', 'text', 1, 'ErrorCategory'),
-        ('errorSubCategory', 'Error Sub Category', 'text', 1, 'ErrorSubCategory'),
+        ('issueDate', 'Issue Date', 'date', 1, 'IssueDate'),
+
         ('clientName', 'Client Name', 'text', 1, 'ClientName'),
-        ('processName', 'Process Name', 'text', 1, 'ProcessName'),
+        ('processName', 'Process', 'text', 1, 'ProcessName'),
         ('subProcessName', 'Sub Process', 'text', 1, 'SubProcessName'),
         ('activityName', 'Activity', 'text', 1, 'ActivityName'),
-        ('taskType', 'Task Type', 'text', 1, 'TaskType'),
-        ('issueDate', 'Issue Date', 'date', 1, 'IssueDate'),
+        ('taskType', 'Task Type', 'text', 1, 'TaskType'),        
+        ('errorCategory', 'Error Category', 'text', 1, 'ErrorCategory'),
+        ('errorSubCategory', 'Error Sub Category', 'text', 1, 'ErrorSubCategory'),        
         ('criticality', 'Criticality', 'text', 1, 'Criticality'),
-        ('frequencyOfIssue', 'Frequency', 'text', 1, 'FrequencyOfIssue'),
+         ('status', 'Status', 'text', 1, 'Status'),
+      --  ('frequencyOfIssue', 'Frequency', 'text', 1, 'FrequencyOfIssue'),        
+        ('processorName', 'Processed By', 'text', 1, 'ProcessorName'),
         ('reportedBy', 'Reported By', 'text', 1, 'ReportedBy'),
-        ('processorName', 'Processor', 'text', 1, 'ProcessorName'),
-        ('issueCorrectedDate', 'Corrected Date', 'date', 1, 'IssueCorrectedDate'),
-        ('employeesAffected', 'Employees Affected', 'number', 1, 'EmployeesAffected'),
-        ('status', 'Status', 'text', 1, 'Status'),
+     --   ('issueCorrectedDate', 'Corrected Date', 'date', 1, 'IssueCorrectedDate'),
+      --  ('employeesAffected', 'Employees Affected', 'number', 1, 'EmployeesAffected'),
+       
         ('createdByName', 'Created By', 'text', 1, 'CreatedByName'),
-        ('createdDate', 'Created Date', 'date', 1, 'CreatedDate'),
-        ('modifiedByName', 'Modified By', 'text', 1, 'ModifiedByName'),
-        ('modifiedDate', 'Modified Date', 'date', 1, 'ModifiedDate')
+        ('createdDate', 'Created Date', 'date', 1, 'CreatedDate')--,
+      --  ('modifiedByName', 'Modified By', 'text', 1, 'ModifiedByName'),
+       -- ('modifiedDate', 'Modified Date', 'date', 1, 'ModifiedDate')
     ) C(Field, Header, Type, Sortable, SortKey);    
 
     -- Grid actions
