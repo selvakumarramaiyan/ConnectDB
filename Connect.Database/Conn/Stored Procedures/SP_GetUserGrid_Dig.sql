@@ -166,12 +166,12 @@ BEGIN
         ('reportingManagerName', 'Reporting Manager', 'text', 1, 'ReportingManagerName'),
         --('superManagerName', 'Super Manager', 'text', 1, 'SuperManagerName'),
         ('isManager', 'Manager', 'boolean', 1, 'Is_Manager'),
-        ('location', 'Location', 'text', 1, 'Location')
+        ('location', 'Location', 'text', 1, 'Location'),
         --,('entity', 'Entity', 'text', 1, 'Entity'),
        -- ('loginStatus', 'Login Status', 'text', 1, 'Login_Status'),
         --('doj', 'Date of Joining', 'date', 1, 'DOJ'),
         --('shiftType', 'Shift Type', 'text', 1, 'ShiftType'),
-        --('active', 'Active', 'boolean', 1, 'Active'),
+         ('active', 'Active', 'boolean', 1, 'Active')
         --('createddate', 'Created Date', 'date', 1, 'Createddate'),
        -- ('updateddate', 'Updated Date', 'date', 1, 'Updateddate')
     ) C(Field, Header, Type, Sortable, SortKey);
