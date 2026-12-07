@@ -1,4 +1,5 @@
-﻿/*
+﻿
+/*
     Created By   : Pragadeesh
     Created Date : 2026-12-03
     Modified Date: 2026-12-07
@@ -247,7 +248,7 @@ BEGIN
                   OR EXISTS
                   (
                       SELECT 1
-                      FROM dbo.tbl_PRS_BDM BM
+                      FROM Conn.tbl_PRS_BDM BM
                       WHERE BM.BDM_ID = TRY_CONVERT(INT, P.BDM)
                         AND
                         (
@@ -473,10 +474,10 @@ BEGIN
     LEFT JOIN Conn.TBL_USERS_MASTERS AU
         ON AU.User_ID = TRY_CONVERT(INT, P.QC_Createdby)
 
-    LEFT JOIN dbo.tbl_PRS_BDM BM
+    LEFT JOIN Conn.tbl_PRS_BDM BM
         ON BM.BDM_ID = TRY_CONVERT(INT, P.BDM)
 
-    LEFT JOIN dbo.tbl_PRS_Agency AG
+    LEFT JOIN Conn.tbl_PRS_Agency AG
         ON AG.AgencyID = P.Agency
 
     ORDER BY P.ProductionID DESC;
@@ -655,4 +656,3 @@ BEGIN
        OR (F.ClientScope = 6 AND @ClientId = 6)
     ORDER BY F.SortOrder;
 END;
-GO

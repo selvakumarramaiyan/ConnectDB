@@ -42,7 +42,7 @@
     [File_Name]                    VARCHAR (MAX)   NULL,
     [Queries]                      VARCHAR (MAX)   NULL,
     [Task_Type]                    VARCHAR (250)   NULL,
-    [BDM]                          INT             NULL,
+    [BDM]                          NVARCHAR (300)  NULL,
     [Estimated_Payroll]            DECIMAL (18, 2) NULL,
     [SP_Std_Time]                  VARCHAR (MAX)   NULL,
     [Audit_Count]                  INT             NULL,
@@ -56,6 +56,8 @@
     [Process_Min_Decimal]          DECIMAL (18, 2) NULL,
     CONSTRAINT [PK_TBL_PRODUCTION] PRIMARY KEY CLUSTERED ([ProductionID] ASC)
 );
+
+
 
 
 GO

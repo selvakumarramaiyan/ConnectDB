@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[tbl_PRS_Agency] (
+﻿CREATE TABLE [Conn].[tbl_PRS_Agency] (
     [AgencyID]   INT           IDENTITY (1, 1) NOT NULL,
     [AgencyName] VARCHAR (MAX) NULL,
     [Active]     INT           NULL,
