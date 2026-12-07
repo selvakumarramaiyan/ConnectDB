@@ -25,6 +25,15 @@
            IX_TBL_PRODUCTION_Grid_ClientDate_Dig index.
         8. Added OPTION (RECOMPILE) to improve query performance.
         9. Preserved the existing API response structure.
+
+   EXEC Conn.sp_Get_Production_Grid_Dig
+    @ClientId = 75,
+    @ActorUserId = 626,
+    @RoleId = '501',
+    @FromDate = '2026-09-01',
+    @ToDate = '2026-09-10',
+    @Page = 1,
+    @PageSize = 25;
 */
 
 CREATE OR ALTER PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
