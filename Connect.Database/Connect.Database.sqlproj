@@ -318,6 +318,8 @@
     <Build Include="Conn\Tables\TBL_PRODUCTION.sql" />
     <Build Include="Scripts\DBCompatibilityLevel.sql" />
     <Build Include="Security\NT SERVICE_SQLSERVERAGENT.sql" />
+    <Build Include="Conn\Tables\tbl_PRS_Agency.sql" />
+    <Build Include="Conn\Tables\tbl_PRS_BDM.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
