@@ -1,4 +1,33 @@
-﻿CREATE OR ALTER PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+﻿/*
+    Created By   : Pragadeesh
+    Created Date : 2026-12-03
+    Modified Date: 2026-12-07
+
+    Procedure    : Conn.sp_Get_Production_Grid_Dig
+
+    Description  :
+        Retrieves paginated Production records with role-based
+        access restrictions, dynamic grid configuration, and
+        client-specific search filters.
+
+    Changes:
+        1. Implemented role-based record visibility for Admin,
+           Manager, Team Leader, Auditor, and User.
+        2. Added Production search, date, process, subprocess,
+           status, and QC filters.
+        3. Added SPLI-specific Task Type, BDM, Agency, and
+           Estimated Payroll fields.
+        4. Implemented server-side pagination and total count.
+        5. Added dynamic grid columns, actions, and filters.
+        6. Implemented role-based Edit, Delete, Audit, Assign,
+           and Resume action permissions.
+        7. Optimized performance using the
+           IX_TBL_PRODUCTION_Grid_ClientDate_Dig index.
+        8. Added OPTION (RECOMPILE) to improve query performance.
+        9. Preserved the existing API response structure.
+*/
+
+CREATE OR ALTER PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
