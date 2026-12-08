@@ -41,24 +41,27 @@ BEGIN
 
     SET @SQL = N'
     -- Filter clients once
-    SELECT *
+    SELECT C.*, LTRIM(RTRIM(
+            ISNULL(U.First_Name, '''') + '' '' + ISNULL(U.Last_Name, '''')
+        )) AS FullName
     INTO #FilteredClients
-    FROM [Conn].[TBL_CLIENT_DETAILS_LIST]
-    WHERE (@Active IS NULL OR Active = @Active)
+    FROM [Conn].[TBL_CLIENT_DETAILS_LIST] C 
+    left Join [Conn].[TBL_USERS_MASTERS] U on C.Createdby=U.User_ID and U.Active=1
+    WHERE (@Active IS NULL OR C.Active = @Active)
       AND (@Search IS NULL
-       OR ClientName LIKE ''%'' + @Search + ''%''
-       OR Industry LIKE ''%'' + @Search + ''%''
-       OR Address LIKE ''%'' + @Search + ''%''
-       OR City LIKE ''%'' + @Search + ''%''
-       OR State LIKE ''%'' + @Search + ''%''
-       OR Zip LIKE ''%'' + @Search + ''%''
-       OR PhoneNo LIKE ''%'' + @Search + ''%''
-       OR Status LIKE ''%'' + @Search + ''%''
-       OR Contact_First_Name LIKE ''%'' + @Search + ''%''
-       OR Contact_Last_Name LIKE ''%'' + @Search + ''%''
-       OR Contact_Email LIKE ''%'' + @Search + ''%''
-       OR Contact_Phone LIKE ''%'' + @Search + ''%''
-       OR TypeOfClient LIKE ''%'' + @Search + ''%'');
+       OR C.ClientName LIKE ''%'' + @Search + ''%''
+       OR C.Industry LIKE ''%'' + @Search + ''%''
+       OR C.Address LIKE ''%'' + @Search + ''%''
+       OR C.City LIKE ''%'' + @Search + ''%''
+       OR C.State LIKE ''%'' + @Search + ''%''
+       OR C.Zip LIKE ''%'' + @Search + ''%''
+       OR C.PhoneNo LIKE ''%'' + @Search + ''%''
+       OR C.Status LIKE ''%'' + @Search + ''%''
+       OR C.Contact_First_Name LIKE ''%'' + @Search + ''%''
+       OR C.Contact_Last_Name LIKE ''%'' + @Search + ''%''
+       OR C.Contact_Email LIKE ''%'' + @Search + ''%''
+       OR C.Contact_Phone LIKE ''%'' + @Search + ''%''
+       OR C.TypeOfClient LIKE ''%'' + @Search + ''%'');
 
     -- Client Grid Data
     SELECT *
@@ -94,7 +97,7 @@ BEGIN
         ('startDate', 'Effective Date', 'date', 1, 'StartDate'),
         --('endDate', 'End Date', 'date', 1, 'EndDate'),
         --('active', 'Active', 'boolean', 1, 'Active'),
-        ('createdby', 'Created By', 'text', 1, 'Createdby'),
+        ('FullName', 'Created By', 'text', 1, 'FullName'),
         ('createddate', 'Created Date', 'date', 1, 'Createddate')
         --('updatedby', 'Updated By', 'text', 1, 'Updatedby'),
         --('updateddate', 'Updated Date', 'date', 1, 'Updateddate'),
