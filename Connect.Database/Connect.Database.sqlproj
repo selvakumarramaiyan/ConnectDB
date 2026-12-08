@@ -313,6 +313,10 @@
     <None Include="Scripts\SchemaUpdate.sql" />
     <None Include="Scripts\MasterTablesDataMapping.sql" />
     <Build Include="LHub\Stored Procedures\sp_Get_TDS_Dashboard_Dig.sql" />
+    <Build Include="Scripts\DBCompatibilityLevel.sql" />
+    <Build Include="Security\NT SERVICE_SQLSERVERAGENT.sql" />
+    <Build Include="Conn\Tables\tbl_PRS_Agency.sql" />
+    <Build Include="Conn\Tables\tbl_PRS_BDM.sql" />
     <Build Include="Conn\Tables\TBL_PRODUCTION.sql" />
     <Build Include="Conn\Stored Procedures\sp_Get_Production_Grid_Dig.sql" />
     <Build Include="Conn\Tables\TBL_PRACTICE_AREA_MASTER.sql" />
