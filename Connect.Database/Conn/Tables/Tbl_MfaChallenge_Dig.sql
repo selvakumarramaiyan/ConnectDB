@@ -14,6 +14,7 @@
     [CreatedOn]      DATETIME         DEFAULT (getdate()) NOT NULL,
     [ModifiedOn]     DATETIME         NULL,
     [Purpose]        VARCHAR (30)     CONSTRAINT [DF_MfaChallenge_Purpose] DEFAULT ('LOGIN') NOT NULL,
+    [Otp]            VARCHAR (6)      NULL,
     PRIMARY KEY CLUSTERED ([MfaChallengeId] ASC)
 );
 

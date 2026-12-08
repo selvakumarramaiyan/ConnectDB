@@ -322,7 +322,7 @@
     <Build Include="Conn\Tables\TBL_PRACTICE_AREA_MASTER.sql" />
     <Build Include="Conn\Tables\tbl_ClientProcessManager_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetClientManagers_Dig.sql" />
-    <None Include="Conn\Stored Procedures\sp_Get_RoleTypes_Grid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Get_RoleTypes_Grid_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
