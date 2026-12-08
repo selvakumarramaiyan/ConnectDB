@@ -36,7 +36,7 @@
     @PageSize = 25;
 */
 
-CREATE OR ALTER PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+CREATE PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
