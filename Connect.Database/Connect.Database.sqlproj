@@ -321,6 +321,7 @@
     <Build Include="Conn\Tables\tbl_ClientProcessManager_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetClientManagers_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_Get_RoleTypes_Grid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Get_TDS_DashboardVideoGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_DeleteClientHierarchy_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
