@@ -35,7 +35,7 @@ BEGIN
         'User_ID', 'Username', 'First_Name', 'Last_Name', 'Title',
         'Email', 'Phone', 'Is_Manager', 'Role_Id', 'Active',
         'Createddate', 'Updateddate', 'Login_Status', 'Location',
-        'DOJ', 'ShiftType', 'IsMIS', 'Entity', 'IsSPLI',
+        'DOJ', 'ShiftType', 'IsMIS', 'Entity', 
         'RoleName', 'ReportingManagerName', 'SuperManagerName'
     )
     BEGIN
@@ -85,7 +85,7 @@ BEGIN
         U.ShiftType,
         U.IsMIS,
         U.Entity,
-        U.IsSPLI,
+       
         U.PA,
         U.IsMFA,
         U.EmailNotify,

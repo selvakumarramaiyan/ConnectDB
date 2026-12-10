@@ -26,7 +26,6 @@
     [SuperManager]       INT            NULL,
     [IsMIS]              BIT            NULL,
     [Entity]             VARCHAR (50)   NULL,
-    [IsSPLI]             BIT            NULL,
     [RoleName]           VARCHAR (200)  NULL,
     [IsMFA]              BIT            CONSTRAINT [DF_TBL_USERS_MASTERS_IsMFA] DEFAULT ((0)) NOT NULL,
     [PwdModifiedOn]      DATETIME       NULL,
@@ -34,6 +33,8 @@
     [CountryCode]        VARCHAR (5)    NULL,
     CONSTRAINT [PK_TBL_USERS_MASTERS] PRIMARY KEY CLUSTERED ([User_ID] ASC)
 );
+
+
 
 
 

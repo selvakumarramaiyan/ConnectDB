@@ -12,6 +12,8 @@
     [UpdatedByID]   INT            NULL,
     [UpdatedByName] NVARCHAR (500) NULL,
     [Active]        INT            NULL,
+    [Code]          VARCHAR (10)   NULL,
+    [Extension]     VARCHAR (10)   NULL,
     CONSTRAINT [PK__TBL_Clie__A9561A421E38E7DF] PRIMARY KEY CLUSTERED ([CCID] ASC)
 );
 
