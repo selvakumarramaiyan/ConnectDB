@@ -7,7 +7,7 @@ BEGIN
     SET NOCOUNT ON;
 
     SELECT DISTINCT
-        U.User_ID,
+        U.User_ID As UserId,
         U.First_Name + ' ' + U.Last_Name AS FullName,
         U.Username
     FROM Conn.TBL_USERS_MASTERS U
