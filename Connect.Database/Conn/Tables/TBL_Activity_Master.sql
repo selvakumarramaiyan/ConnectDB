@@ -7,9 +7,9 @@
     [ActivityName]     VARCHAR (MAX) NULL,
     [Active]           INT           NULL,
     [AddedById]        INT           NULL,
-    [AddedDate]        DATE          NULL,
+    [AddedDate]        DATETIME2 (0) NULL,
     [UpdatedById]      INT           NULL,
-    [UpdatedDate]      DATE          NULL,
+    [UpdatedDate]      DATETIME2 (0) NULL,
     [Frequency]        VARCHAR (500) NULL,
     [Description]      VARCHAR (MAX) NULL,
     [Eff_Date]         DATETIME      NULL,
@@ -23,9 +23,11 @@
     [ClientSPOC_One]   VARCHAR (500) NULL,
     [ClientSPOC_Two]   VARCHAR (500) NULL,
     [ClientSPOC_Three] VARCHAR (500) NULL,
-    [TermDate]         DATE          NULL,
+    [TermDate]         DATETIME2 (0) NULL,
     CONSTRAINT [PK_TBL_Activity_Master] PRIMARY KEY CLUSTERED ([AId] ASC)
 );
+
+
 
 
 GO

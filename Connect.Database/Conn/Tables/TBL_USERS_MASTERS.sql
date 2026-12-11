@@ -21,7 +21,7 @@
     [PerUnit]            FLOAT (53)     NULL,
     [PA]                 NVARCHAR (500) NULL,
     [Photo]              NVARCHAR (MAX) NULL,
-    [DOJ]                DATE           NULL,
+    [DOJ]                DATETIME2 (0)  NULL,
     [ShiftType]          VARCHAR (50)   NULL,
     [SuperManager]       INT            NULL,
     [IsMIS]              BIT            NULL,
@@ -33,6 +33,8 @@
     [CountryCode]        VARCHAR (5)    NULL,
     CONSTRAINT [PK_TBL_USERS_MASTERS] PRIMARY KEY CLUSTERED ([User_ID] ASC)
 );
+
+
 
 
 
