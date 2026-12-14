@@ -269,7 +269,6 @@
     <Build Include="Conn\Tables\TBL_Client_Contact.sql" />
     <Build Include="Conn\Tables\TBL_Reporting_Manager_Master.sql" />
     <Build Include="Conn\Tables\TBL_Connect_OtherDocs.sql" />
-    <Build Include="Conn\Tables\TBL_USER_PROCESS_ASSIGN.sql" />
     <Build Include="Conn\Tables\TBL_Activity_Master.sql" />
     <Build Include="Conn\Tables\TBL_CLIENT_COMPILED.sql" />
     <Build Include="Conn\Tables\TBL_CLIENT_DETAILS_LIST.sql" />
@@ -287,7 +286,6 @@
     <Build Include="Security\Conn.sql" />
     <Build Include="Conn\Tables\TBL_Password_RetrievalLog.sql" />
     <Build Include="Conn\Tables\Tbl_RefreshToken_Dig.sql" />
-    <Build Include="Conn\Tables\TBL_USER_CLIENT_ASSIGN_AVAILABILITY.sql" />
     <Build Include="Conn\Tables\TBL_USER_CLIENT_ASSIGN.sql" />
     <Build Include="LHub\Stored Procedures\sp_Save_TDS_Module_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_Save_TDS_Subprocess_Dig.sql" />
@@ -323,6 +321,9 @@
     <Build Include="Conn\Tables\tbl_ClientProcessManager_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetClientManagers_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_Get_RoleTypes_Grid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_Get_TDS_DashboardVideoGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_DeleteClientHierarchy_Dig.sql" />
+    <Build Include="Scripts\Database_Alterations_And_Index_Updates.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

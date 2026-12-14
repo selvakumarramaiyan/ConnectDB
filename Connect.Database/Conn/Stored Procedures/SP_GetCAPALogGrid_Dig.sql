@@ -281,13 +281,59 @@ BEGIN
        -- ('modifiedDate', 'Modified Date', 'date', 1, 'ModifiedDate')
     ) C(Field, Header, Type, Sortable, SortKey);    
 
-    -- Grid actions
-    SELECT *
-    FROM (VALUES
-        ('View', 'link', 'viewCAPA', NULL, NULL, NULL, 'pi pi-eye'),
-        ('Edit', 'button', 'editCAPA', NULL, NULL, NULL, 'pi pi-pencil'),
-        ('Delete', 'button', 'deleteCAPA', 'danger', NULL, NULL, 'pi pi-trash')
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+    -- Grid actions      
+        SELECT
+            FieldName,
+            Label,
+            Type,
+            Method,
+            Variant,
+            HideWhenField,
+            HideWhenEquals,
+            Icon,
+            CssClass,
+            Width,
+            DateFormat
+        FROM (VALUES
+
+            -- View in separate column
+            ('actions', 'Actions', 'link', 'viewCAPA',
+                NULL, NULL, NULL, 'pi pi-eye',
+                'text-center', '80px', NULL),
+
+            -- Edit and Delete in same column
+            ('actions', 'Actions', 'button', 'editCAPA',
+                NULL, NULL, NULL, 'pi pi-pencil',
+                'text-center', '120px', NULL),
+
+            ('actions', 'Actions', 'button', 'deleteCAPA',
+                'danger', NULL, NULL, 'pi pi-trash',
+                'text-center', '120px', NULL),
+
+            -- Created Date formatting
+            ('createdDate', 'Date Format', 'format', 'createdDate',
+                NULL, NULL, NULL, NULL,
+                'text-nowrap', '150px', 'MM-dd-yyyy hh:mm a'),
+
+            -- Error Category yellow badge
+            ('errorCategory', 'Style', 'badge', 'errorCategory',
+                'warning', NULL, NULL, NULL,
+                'background-color: #fef9c3 !important; color: #854d0e !important; padding: 4px 8px !important; border-radius: 6px !important;',
+                Null, NULL)
+
+        ) A(
+            FieldName,
+            Label,
+            Type,
+            Method,
+            Variant,
+            HideWhenField,
+            HideWhenEquals,
+            Icon,
+            CssClass,
+            Width,
+            DateFormat
+        );
 
     -- Grid filters (4th result set)
       -- Grid filters
