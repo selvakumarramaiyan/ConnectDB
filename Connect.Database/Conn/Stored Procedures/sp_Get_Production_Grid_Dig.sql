@@ -1,4 +1,5 @@
-﻿/*
+﻿
+/*
     Created By   : Pragadeesh
     Created Date : 2026-12-03
     Modified Date: 2026-12-07
@@ -655,4 +656,3 @@ BEGIN
        OR (F.ClientScope = 6 AND @ClientId = 6)
     ORDER BY F.SortOrder;
 END;
-GO
