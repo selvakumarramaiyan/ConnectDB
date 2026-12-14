@@ -324,6 +324,10 @@
     <Build Include="LHub\Stored Procedures\sp_Get_TDS_DashboardVideoGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_DeleteClientHierarchy_Dig.sql" />
     <Build Include="Scripts\Database_Alterations_And_Index_Updates.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientSowGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientSopGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientOtherDocGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientMsaGrid_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
