@@ -88,7 +88,6 @@
     <Build Include="dbo\Tables\TBL_Subprocess_Video_Library.sql" />
     <Build Include="dbo\Tables\TBL_STATUS_DETAILS.sql" />
     <Build Include="dbo\Tables\TBL_SOP_Info.sql" />
-    <Build Include="dbo\Tables\Tbl_SoftSkills_Download_Info.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_UserQuestion.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_ThirdAttemptApproval.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_QuestionMaster.sql" />
@@ -333,6 +332,9 @@
     <Build Include="Conn\Stored Procedures\sp_GetClientProcessGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetClientContactGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetClientActivityGrid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsTrainingGrid_Dig.sql" />
+    <Build Include="LHub\Tables\Tbl_SoftSkills_Download_Info.sql" />
+    <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsArchivesGrid_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

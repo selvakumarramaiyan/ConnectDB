@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[Tbl_SoftSkills_Download_Info] (
+﻿CREATE TABLE [LHub].[Tbl_SoftSkills_Download_Info] (
     [DownID]      INT            IDENTITY (1, 1) NOT NULL,
     [MeetingName] NVARCHAR (500) NULL,
     [SubjectName] NVARCHAR (500) NULL,
