@@ -176,7 +176,7 @@ BEGIN
         VALUES
             ('View', 'link', 'viewRole', NULL, NULL, NULL, 'pi pi-eye'),
             ('Edit', 'button', 'editRole', NULL, NULL, NULL, 'pi pi-pencil'),
-            ('Deactivate', 'button', 'deactivateRole', 'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
+            ('Deactivate', 'button', 'deactivateRole', 'danger', 'active', CAST(0 AS INT), 'pi pi-trash')
     ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
 
     ------------------------------------------------------------

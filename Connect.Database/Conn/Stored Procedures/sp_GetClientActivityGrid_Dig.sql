@@ -1,0 +1,183 @@
+﻿
+/*
+===============================================================================
+Procedure Name : [Conn].[sp_GetClientActivityGrid_Dig]
+
+Description    : Retrieves Client Activity records for the Global Grid.
+                 Can be filtered by Process (@ProcessId) and Sub Process
+                 (@SubProcessId). Both are CompiledID values from
+                 TBL_CLIENT_COMPILED.
+                 Supports pagination, searching, and dynamic sorting.
+
+Table Used     : [Conn].[TBL_Activity_Master]
+                 [Conn].[TBL_CLIENT_COMPILED]
+                 [Conn].[TBL_CLIENT_DETAILS_LIST]
+
+Actual Columns :
+                 Aid, ClientId, ClientName, ProcessId, ProcessName,
+                 SubProcessId, SubProcessName, ActivityId, ActivityName,
+                 Active, Frequency, Description, EffDate, SlaTat,
+                 SlaAccuracy, IsStdTime, StdTime, Fte, BulkTime,
+                 AuditBilling, ClientSpocOne, ClientSpocTwo,
+                 ClientSpocThree, TermDate, AddedById, AddedDate,
+                 UpdatedById, UpdatedDate
+
+Result Sets    :
+                 1. Paginated Activity records.
+                 2. Total record count.
+                 3. Grid column configuration.
+                 4. Grid action configuration.
+                 5. Grid filter configuration.
+
+-- Test execution
+EXEC [Conn].[sp_GetClientActivityGrid_Dig]
+    @ClientId = 75,
+    @Page = 1,
+    @PageSize = 10;
+
+EXEC [Conn].[sp_GetClientActivityGrid_Dig]
+    @ClientId = 75,
+    @ProcessId = 12,
+    @Active = 1;
+
+Created By     : Karthikeyan
+Created Date   : 2026-12-14
+===============================================================================
+*/
+
+CREATE  PROCEDURE [Conn].[sp_GetClientActivityGrid_Dig]
+(
+    @ClientId INT,
+    @ProcessId INT = NULL,
+    @SubProcessId INT = NULL,
+    @Page INT = 1,
+    @PageSize INT = 10,
+    @Search NVARCHAR(200) = NULL,
+    @SortBy NVARCHAR(50) = 'ActivityName',
+    @SortDirection NVARCHAR(4) = 'ASC',
+    @Active INT = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- 1. Pagination
+    SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
+    SET @PageSize = CASE WHEN @PageSize < 1 THEN 10
+                         WHEN @PageSize > 100 THEN 100
+                         ELSE @PageSize END;
+
+    -- 2. Normalize parameters
+    SET @Search = NULLIF(LTRIM(RTRIM(@Search)), '');
+    SET @SortDirection = CASE WHEN UPPER(@SortDirection) = 'DESC' THEN 'DESC' ELSE 'ASC' END;
+
+    -- 3. Validate sorting columns (aliases used in the temp table)
+    IF @SortBy NOT IN
+    (
+        'Aid','ClientName','ProcessName','SubProcessName','ActivityId',
+        'ActivityName','Active','Frequency','EffDate','SlaTat',
+        'SlaAccuracy','TermDate'
+    )
+        SET @SortBy = 'ActivityName';
+
+    DECLARE @OrderBy NVARCHAR(200) = QUOTENAME(@SortBy) + ' ' + @SortDirection
+        + CASE WHEN @SortBy = 'Aid' THEN '' ELSE ', [Aid] ASC' END;
+
+    DECLARE @SQL NVARCHAR(MAX) = N'
+        SELECT
+            a.AId                 AS Aid,
+            a.CID                 AS ClientId,
+            cl.ClientName         AS ClientName,
+            a.PID                 AS ProcessId,
+            p.Process             AS ProcessName,
+            a.SPID                AS SubProcessId,
+            sp.Sub_Process        AS SubProcessName,
+            a.ActivityId          AS ActivityId,
+            a.ActivityName        AS ActivityName,
+            a.Active              AS Active,
+            a.Frequency           AS Frequency,
+            a.Description         AS Description,
+            a.Eff_Date            AS EffDate,
+            a.SLA_TAT             AS SlaTat,
+            a.SLA_Accuracy        AS SlaAccuracy,
+            a.IsStdTime           AS IsStdTime,
+            a.Std_Time            AS StdTime,
+            a.FTE                 AS Fte,
+            a.BulkTime            AS BulkTime,
+            a.Audit_Billing       AS AuditBilling,
+            a.ClientSPOC_One      AS ClientSpocOne,
+            a.ClientSPOC_Two      AS ClientSpocTwo,
+            a.ClientSPOC_Three    AS ClientSpocThree,
+            a.TermDate            AS TermDate,
+            a.AddedById           AS AddedById,
+            a.AddedDate           AS AddedDate,
+            a.UpdatedById         AS UpdatedById,
+            a.UpdatedDate         AS UpdatedDate
+        INTO #Filtered
+        FROM [Conn].[TBL_Activity_Master] a
+        LEFT JOIN [Conn].[TBL_CLIENT_DETAILS_LIST] cl
+               ON cl.ClientId = a.CID
+        LEFT JOIN [Conn].[TBL_CLIENT_COMPILED] p
+               ON p.CompiledID = a.PID
+        LEFT JOIN [Conn].[TBL_CLIENT_COMPILED] sp
+               ON sp.CompiledID = a.SPID
+        WHERE a.CID = @ClientId
+          AND (@ProcessId IS NULL OR a.PID = @ProcessId)
+          AND (@SubProcessId IS NULL OR a.SPID = @SubProcessId)
+          AND (@Active IS NULL OR a.Active = @Active)
+          AND (
+                @Search IS NULL
+                OR a.ActivityName LIKE ''%'' + @Search + ''%''
+                OR a.Description  LIKE ''%'' + @Search + ''%''
+                OR a.Frequency    LIKE ''%'' + @Search + ''%''
+                OR p.Process      LIKE ''%'' + @Search + ''%''
+                OR sp.Sub_Process LIKE ''%'' + @Search + ''%''
+              );
+
+        -- Result 1: Activity records
+        SELECT * FROM #Filtered
+        ORDER BY ' + @OrderBy + N'
+        OFFSET (@Page - 1) * @PageSize ROWS
+        FETCH NEXT @PageSize ROWS ONLY;
+
+        -- Result 2: Total count
+        SELECT COUNT(1) AS TotalCount FROM #Filtered;
+    ';
+
+    EXEC sp_executesql @SQL,
+        N'@ClientId INT, @ProcessId INT, @SubProcessId INT, @Search NVARCHAR(200),
+          @Page INT, @PageSize INT, @Active INT',
+        @ClientId = @ClientId, @ProcessId = @ProcessId, @SubProcessId = @SubProcessId,
+        @Search = @Search, @Page = @Page, @PageSize = @PageSize, @Active = @Active;
+
+    -- 4. Result 3: Grid columns
+    SELECT Field, Header, Type, Sortable, SortKey
+    FROM (VALUES
+        --('aid',            'ID',           'number', 1, 'Aid'),
+        ('activityName',   'Activity',     'text',   1, 'ActivityName'),
+        ('processName',    'Process',      'text',   1, 'ProcessName'),
+        ('subProcessName', 'Sub Process',  'text',   1, 'SubProcessName'),
+        ('frequency',      'Frequency',    'text',   1, 'Frequency'),
+        ('slaTat',         'SLA TAT',      'text',   1, 'SlaTat'),
+        ('slaAccuracy',    'SLA Accuracy', 'number', 1, 'SlaAccuracy'),
+        ('effDate',        'Eff. Date',    'date',   1, 'EffDate'),
+        ('termDate',       'Term Date',    'date',   1, 'TermDate'),
+        ('active',         'Active',       'number', 1, 'Active')
+    ) C(Field, Header, Type, Sortable, SortKey);
+
+    -- 5. Result 4: Grid actions
+    SELECT *
+    FROM (VALUES
+        ('actions', 'View',   'link',   'viewActivity',   NULL,     NULL,          NULL,  'pi pi-eye',    NULL, NULL, NULL),
+        ('actions', 'Edit',   'button', 'editActivity',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
+        ('actions', 'Delete', 'button', 'deleteActivity', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, NULL, NULL)
+    ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
+
+    -- 6. Result 5: Grid filters
+    SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue
+    FROM (VALUES
+        ('active', 'Active Only', 'checkbox',
+            CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,
+            CASE WHEN @Active = 1 THEN 1 ELSE 0 END)
+    ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
+END;
