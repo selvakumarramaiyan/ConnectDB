@@ -110,14 +110,26 @@ BEGIN
         --('contact_Updateddate', 'Contact Updated Date', 'date', 1, 'Contact_Updateddate')
     ) C(Field, Header, Type, Sortable, SortKey);    
 
-    -- Grid actions
+ -- Grid Actions
     SELECT *
     FROM (VALUES
-        ('View', 'link', 'viewClient', NULL, NULL, NULL, 'pi pi-eye'),
-        ('Edit', 'button', 'editClient', NULL, NULL, NULL, 'pi pi-pencil'),
-        ('Deactivate', 'button', 'deactivateClient',
-            'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+        ('actions', 'Actions',       'link',   'viewClient',       NULL,     NULL, NULL, 'pi pi-eye',    NULL, NULL, NULL),
+        ('actions',    'Edit',       'button', 'editClient',       NULL,     NULL, NULL, 'pi pi-pencil', NULL, NULL, NULL),
+        ('actions',    'Deactivate', 'button', 'deactivateClient', 'danger', 'active', CAST(0 AS BIT), 'pi pi-trash', NULL, NULL, NULL)
+    ) A
+    (
+        FieldName,
+        Label,
+        Type,
+        Method,
+        Variant,
+        HideWhenField,
+        HideWhenEquals,
+        Icon,
+        CssClass,
+        Width,
+        DateFormat
+    );
 
     -- Grid filters (4th result set)
     SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue

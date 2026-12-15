@@ -176,14 +176,30 @@ BEGIN
        -- ('updateddate', 'Updated Date', 'date', 1, 'Updateddate')
     ) C(Field, Header, Type, Sortable, SortKey);
 
-     -- Grid Actions
-    SELECT *
-    FROM (VALUES
-        ('View', 'link', 'viewUser', NULL, NULL, NULL, 'pi pi-eye'),
-        ('Edit', 'button', 'editUser', NULL, NULL, NULL, 'pi pi-pencil'),
-        ('Deactivate', 'button', 'deactivateUser',
-            'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+ -- Grid Actions
+SELECT *
+FROM (VALUES
+    ('actions', 'Actions',        'link',   'viewUser',       NULL,     NULL, NULL, 'pi pi-eye',    NULL, NULL, NULL),
+    ('actions',    'Edit',        'button', 'editUser',       NULL,     NULL, NULL, 'pi pi-pencil', NULL, NULL, NULL),
+    ('actions',    'Deactivate',  'button', 'deactivateUser', 'danger', 'active', CAST(0 AS BIT), 'pi pi-trash', NULL, NULL, NULL),
+            ('active', 'Style', 'badge', 'errorCategory',
+                'warning', NULL, NULL, NULL,
+                'background-color: #fef9c3 !important; color: #854d0e !important; padding: 4px 8px !important; border-radius: 6px !important;',
+                Null, NULL)
+) A
+(
+    FieldName,
+    Label,
+    Type,
+    Method,
+    Variant,
+    HideWhenField,
+    HideWhenEquals,
+    Icon,
+    CssClass,
+    Width,
+    DateFormat
+);
 
     -- Grid Filters (4th result set)
     SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue

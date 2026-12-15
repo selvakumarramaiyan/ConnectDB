@@ -9,13 +9,13 @@
     [FlatFee]       NVARCHAR (100) NULL,
     [SOW]           NVARCHAR (MAX) NULL,
     [SOWPath]       NVARCHAR (MAX) NULL,
-    [CreatedDate]   DATE           NULL,
+    [CreatedDate]   DATETIME2 (0)  NULL,
     [CreatedByID]   INT            NULL,
     [CreatedByName] NVARCHAR (500) NULL,
-    [UpdatedDate]   DATE           NULL,
+    [UpdatedDate]   DATETIME2 (0)  NULL,
     [UpdatedByID]   INT            NULL,
     [UpdatedByName] NVARCHAR (500) NULL,
-    [TermDate]      DATE           NULL,
+    [TermDate]      DATETIME2 (0)  NULL,
     [Active]        INT            NULL,
     CONSTRAINT [PK_TBL_SOW] PRIMARY KEY CLUSTERED ([SOWID] ASC)
 );
