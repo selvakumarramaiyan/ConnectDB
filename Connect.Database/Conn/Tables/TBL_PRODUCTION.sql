@@ -60,6 +60,10 @@
 
 
 
+
+
+
+
 GO
 CREATE NONCLUSTERED INDEX [IDX_PROD_QC]
     ON [Conn].[TBL_PRODUCTION]([QC_Createdby] ASC);

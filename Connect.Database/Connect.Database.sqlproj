@@ -328,6 +328,11 @@
     <Build Include="Conn\Stored Procedures\SP_GetClientSopGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientOtherDocGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientMsaGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientSubProcessGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientProcessManagerGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientProcessGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientContactGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientActivityGrid_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
