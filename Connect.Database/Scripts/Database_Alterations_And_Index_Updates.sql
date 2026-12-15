@@ -24,7 +24,8 @@ ALTER COLUMN [IssueDate] DATETIME2(0) NOT NULL;
 GO
 
 -- Recreate index
-
+CREATE NONCLUSTERED INDEX [IX_TBL_CAPA_LOG_IssueDate]
+ON [Conn].[TBL_CAPA_LOG] ([IssueDate] ASC);
 GO
 
 -----------------Tbl_User_Master--------
