@@ -34,10 +34,10 @@
     @FromDate = '2026-09-01',
     @ToDate = '2026-09-10',
     @Page = 1,
-    @PageSize = 25;
+    @PageSize = 50;
 */
 
-CREATE PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
@@ -49,7 +49,7 @@ CREATE PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
     @Status VARCHAR(100) = NULL,
     @Search VARCHAR(300) = NULL,
     @Page INT = 1,
-    @PageSize INT = 25,
+    @PageSize INT = 50,
 
     -- Additional legacy search filters
     @ReferenceId INT = NULL,
@@ -132,6 +132,47 @@ BEGIN
           AND UPA.Active = 1;
     END;
 
+    -- STEP 2A: Reporting hierarchy for Manager and Team Lead
+    DECLARE @AuthorizedUsers TABLE
+    (
+        UserId INT PRIMARY KEY
+    );
+
+    IF @RoleId = '505'
+    BEGIN
+        -- Manager: Own + all direct and indirect reportees
+        ;WITH UserHierarchy AS
+        (
+            -- Direct reportees
+            SELECT U.User_ID
+            FROM Conn.TBL_USERS_MASTERS U
+            WHERE U.Reporting_manager = @ActorUserId
+              AND U.Active = 1
+
+            UNION ALL
+
+            -- Indirect reportees
+            SELECT U.User_ID
+            FROM Conn.TBL_USERS_MASTERS U
+            INNER JOIN UserHierarchy H
+                ON U.Reporting_manager = H.User_ID
+            WHERE U.Active = 1
+        )
+        INSERT INTO @AuthorizedUsers (UserId)
+        SELECT DISTINCT User_ID
+        FROM UserHierarchy
+        OPTION (MAXRECURSION 32767);
+    END
+    ELSE IF @RoleId = '504'
+    BEGIN
+        -- Team Lead: Direct reportees only
+        INSERT INTO @AuthorizedUsers (UserId)
+        SELECT DISTINCT U.User_ID
+        FROM Conn.TBL_USERS_MASTERS U
+        WHERE U.Reporting_manager = @ActorUserId
+          AND U.Active = 1;
+    END;
+
     -- STEP 3: Filter authorized Production records
     SELECT P.ProductionID
     INTO #FilteredProduction
@@ -145,6 +186,18 @@ BEGIN
           @RoleId = '500'
 
           OR P.Processed_By = @CurrentUser
+
+          -- Manager and Team Lead: Reporting hierarchy visibility
+            OR
+            (
+                @RoleId IN ('504', '505')
+                AND EXISTS
+                (
+                    SELECT 1
+                    FROM @AuthorizedUsers AU
+                    WHERE P.Processed_By = CONVERT(VARCHAR(50), AU.UserId)
+                )
+            )
 
           OR (@RoleId = '501' AND P.QC_Createdby = @CurrentUser)
 
@@ -543,44 +596,60 @@ BEGIN
        OR (C.ClientScope = 6 AND @ClientId = 6)
     ORDER BY C.SortOrder;
 
+
     -- STEP 7: Result 4 - Grid actions
-    SELECT
-        A.Label,
-        A.Type,
-        A.Method,
-        A.Variant,
-        A.HideWhenField,
-        A.HideWhenEquals,
-        A.Icon
-    FROM
-    (
-        VALUES
-        (1, 'Edit', 'button', 'editProduction', 'default',
-            CAST('canEdit' AS VARCHAR(50)), CAST(0 AS BIT), 'pi pi-pencil'),
+        SELECT
+            FieldName,
+            Label,
+            Type,
+            Method,
+            Variant,
+            HideWhenField,
+            HideWhenEquals,
+            Icon,
+            CssClass,
+            Width,
+            DateFormat
+        FROM (VALUES
 
-        (2, 'Delete', 'button', 'deleteProduction', 'danger',
-            'canDelete', CAST(0 AS BIT), 'pi pi-trash'),
+            -- Edit
+            ('actions', 'Actions', 'button', 'editProduction',
+                'default', 'canEdit', CAST(0 AS BIT), 'pi pi-pencil',
+                'text-center', NULL, NULL),
 
-        (3, 'Audit', 'button', 'auditProduction', 'default',
-            'canAudit', CAST(0 AS BIT), 'pi pi-check-square'),
+            -- Delete
+            ('actions', 'Actions', 'button', 'deleteProduction',
+                'danger', 'canDelete', CAST(0 AS BIT), 'pi pi-trash',
+                'text-center', NULL, NULL),
 
-        (4, 'Assign', 'button', 'assignProduction', 'default',
-            'canAssign', CAST(0 AS BIT), 'pi pi-user-plus'),
+            -- Audit
+            ('Audit', 'Audit', 'button', 'auditProduction',
+                'default', 'canAudit', CAST(0 AS BIT), 'pi pi-check-square',
+                'text-center', NULL, NULL),
 
-        (5, 'Resume', 'button', 'resumeProduction', 'default',
-            'canResume', CAST(0 AS BIT), 'pi pi-play')
-    ) A
-    (
-        SortOrder,
-        Label,
-        Type,
-        Method,
-        Variant,
-        HideWhenField,
-        HideWhenEquals,
-        Icon
-    )
-    ORDER BY A.SortOrder;
+            -- Assign
+            ('Assign', 'Assign', 'button', 'assignProduction',
+                'default', 'canAssign', CAST(0 AS BIT), 'pi pi-user-plus',
+                'text-center', NULL, NULL),
+
+            -- Resume
+            ('Assign', 'Resume', 'button', 'resumeProduction',
+                'default', 'canResume', CAST(0 AS BIT), 'pi pi-play',
+                'text-center', NULL, NULL)
+
+        ) A(
+            FieldName,
+            Label,
+            Type,
+            Method,
+            Variant,
+            HideWhenField,
+            HideWhenEquals,
+            Icon,
+            CssClass,
+            Width,
+            DateFormat
+        );
 
     -- STEP 8: Result 5 - Grid filters
     SELECT
@@ -615,9 +684,6 @@ BEGIN
             NULL, 'getProductionSubProcesses', CAST(0 AS BIT), CONVERT(NVARCHAR(300), @SubProcess)),
 
         -- SPLI filters
-        (6, 6, 'subProcess', 'Task Type', 'dropdown',
-            NULL, 'getProductionTaskTypes', CAST(0 AS BIT), CONVERT(NVARCHAR(300), @SubProcess)),
-
         (7, 6, 'bdm', 'BDM', 'dropdown',
             NULL, 'getProductionBDM', CAST(0 AS BIT), CONVERT(NVARCHAR(300), @Bdm)),
 
@@ -635,10 +701,7 @@ BEGIN
             'yyyy-MM-dd', NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @QcDate, 23)),
 
         (12, 0, 'qcProcessedBy', 'QC Processed By', 'dropdown',
-            NULL, 'getProductionUsers', CAST(0 AS BIT), CONVERT(NVARCHAR(300), @QcProcessedBy)),
-
-        (13, 0, 'search', 'Search', 'text',
-            NULL, NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @Search))
+            NULL, 'getProductionUsers', CAST(0 AS BIT), CONVERT(NVARCHAR(300), @QcProcessedBy))
     ) F
     (
         SortOrder,
