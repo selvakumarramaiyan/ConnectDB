@@ -35,7 +35,7 @@ BEGIN
         'User_ID', 'Username', 'First_Name', 'Last_Name', 'Title',
         'Email', 'Phone', 'Is_Manager', 'Role_Id', 'Active',
         'Createddate', 'Updateddate', 'Login_Status', 'Location',
-        'DOJ', 'ShiftType', 'IsMIS', 'Entity', 'IsSPLI',
+        'DOJ', 'ShiftType', 'IsMIS', 'Entity', 
         'RoleName', 'ReportingManagerName', 'SuperManagerName'
     )
     BEGIN
@@ -85,7 +85,7 @@ BEGIN
         U.ShiftType,
         U.IsMIS,
         U.Entity,
-        U.IsSPLI,
+       
         U.PA,
         U.IsMFA,
         U.EmailNotify,
@@ -166,24 +166,40 @@ BEGIN
         ('reportingManagerName', 'Reporting Manager', 'text', 1, 'ReportingManagerName'),
         --('superManagerName', 'Super Manager', 'text', 1, 'SuperManagerName'),
         ('isManager', 'Manager', 'boolean', 1, 'Is_Manager'),
-        ('location', 'Location', 'text', 1, 'Location')
+        ('location', 'Location', 'text', 1, 'Location'),
         --,('entity', 'Entity', 'text', 1, 'Entity'),
        -- ('loginStatus', 'Login Status', 'text', 1, 'Login_Status'),
         --('doj', 'Date of Joining', 'date', 1, 'DOJ'),
         --('shiftType', 'Shift Type', 'text', 1, 'ShiftType'),
-        --('active', 'Active', 'boolean', 1, 'Active'),
+         ('active', 'Active', 'boolean', 1, 'Active')
         --('createddate', 'Created Date', 'date', 1, 'Createddate'),
        -- ('updateddate', 'Updated Date', 'date', 1, 'Updateddate')
     ) C(Field, Header, Type, Sortable, SortKey);
 
-     -- Grid Actions
-    SELECT *
-    FROM (VALUES
-        ('View', 'link', 'viewUser', NULL, NULL, NULL, 'pi pi-eye'),
-        ('Edit', 'button', 'editUser', NULL, NULL, NULL, 'pi pi-pencil'),
-        ('Deactivate', 'button', 'deactivateUser',
-            'danger', 'active', CAST(0 AS BIT), 'pi pi-trash')
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+ -- Grid Actions
+SELECT *
+FROM (VALUES
+    ('actions', 'Actions',        'link',   'viewUser',       NULL,     NULL, NULL, 'pi pi-eye',    NULL, NULL, NULL),
+    ('actions',    'Edit',        'button', 'editUser',       NULL,     NULL, NULL, 'pi pi-pencil', NULL, NULL, NULL),
+    ('actions',    'Deactivate',  'button', 'deactivateUser', 'danger', 'active', CAST(0 AS BIT), 'pi pi-trash', NULL, NULL, NULL),
+            ('active', 'Style', 'badge', 'errorCategory',
+                'warning', NULL, NULL, NULL,
+                'background-color: #fef9c3 !important; color: #854d0e !important; padding: 4px 8px !important; border-radius: 6px !important;',
+                Null, NULL)
+) A
+(
+    FieldName,
+    Label,
+    Type,
+    Method,
+    Variant,
+    HideWhenField,
+    HideWhenEquals,
+    Icon,
+    CssClass,
+    Width,
+    DateFormat
+);
 
     -- Grid Filters (4th result set)
     SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue

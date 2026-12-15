@@ -13,7 +13,7 @@
     [SubProcessName]     NVARCHAR (250) NULL,
     [ActivityId]         INT            NULL,
     [ActivityName]       NVARCHAR (250) NULL,
-    [IssueDate]          DATE           NOT NULL,
+    [IssueDate]          DATETIME2 (0)  NOT NULL,
     [IssueDescription]   NVARCHAR (MAX) NULL,
     [CorrectiveAction]   NVARCHAR (MAX) NULL,
     [PreventiveAction]   NVARCHAR (MAX) NULL,
@@ -40,6 +40,8 @@
     [TaskType]           NVARCHAR (250) NULL,
     PRIMARY KEY CLUSTERED ([CAPAID] ASC)
 );
+
+
 
 
 GO

@@ -1,4 +1,5 @@
-﻿/*
+﻿
+/*
     Created By   : Pragadeesh
     Created Date : 2026-12-03
     Modified Date: 2026-12-07
@@ -36,7 +37,7 @@
     @PageSize = 25;
 */
 
-CREATE OR ALTER PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+CREATE PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
@@ -655,4 +656,3 @@ BEGIN
        OR (F.ClientScope = 6 AND @ClientId = 6)
     ORDER BY F.SortOrder;
 END;
-GO
