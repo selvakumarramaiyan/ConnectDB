@@ -1,4 +1,50 @@
-﻿
+﻿/*
+===============================================================================
+Procedure Name : [Conn].[SP_GetCAPALogGrid_Dig]
+
+Description    : Retrieves CAPA Log records for the Global Grid.
+                 Supports pagination (maximum 500 records), searching,
+                 dynamic sorting, month/year filtering, CAPA ID filtering,
+                 Reference ID filtering, status filtering, and role-based
+                 data authorization.
+
+Table Used     :
+                 [Conn].[TBL_CAPA_LOG]
+                 [Conn].[TBL_USERS_MASTERS]
+
+Parameters     :
+                 @LoggedInUserId, @RoleId, @Month, @Year,
+                 @Page, @PageSize, @Search, @SortBy,
+                 @SortDirection, @CAPAID, @ReferenceID, @Status
+
+Result Sets    :
+                 1. Paginated CAPA Log records.
+                 2. Total record count.
+                 3. Grid column configuration.
+                 4. Grid action configuration.
+                 5. Grid filter configuration.
+
+-- Test execution
+EXEC [Conn].[SP_GetCAPALogGrid_Dig]
+    @LoggedInUserId = 1,
+    @RoleId = '500',
+    @Month = 12,
+    @Year = 2026,
+    @Page = 1,
+    @PageSize = 500,
+    @Search = NULL,
+    @SortBy = 'CAPAID',
+    @SortDirection = 'DESC',
+    @CAPAID = NULL,
+    @ReferenceID = NULL,
+    @Status = NULL;
+GO
+
+Created By     : Karthikeyan
+Created Date   : 2026-12-16
+===============================================================================
+*/
+
     CREATE PROCEDURE [Conn].[SP_GetCAPALogGrid_Dig]
     (
         @LoggedInUserId INT,
@@ -23,7 +69,7 @@
 
         SET @PageSize = CASE
                             WHEN @PageSize < 1 THEN 10
-                            WHEN @PageSize > 100 THEN 100
+                            WHEN @PageSize > 200 THEN 200
                             ELSE @PageSize
                         END;
 
@@ -256,7 +302,7 @@
         SELECT Field, Header, Type, Sortable, SortKey
         FROM (VALUES
             ('capaId', 'CAPA ID', 'number', 1, 'CAPAID'),
-            ('referenceId', 'Reference ID', 'number', 1, 'ReferenceID'),
+            ('referenceId', 'Reference ID', 'text', 1, 'ReferenceID'),
             ('issueType', 'Issue Type', 'text', 1, 'IssueType'),
             ('issueDate', 'Issue Date', 'date', 1, 'IssueDate'),
 
@@ -264,7 +310,8 @@
             ('processName', 'Process', 'text', 1, 'ProcessName'),
             ('subProcessName', 'Sub Process', 'text', 1, 'SubProcessName'),
             ('activityName', 'Activity', 'text', 1, 'ActivityName'),
-            ('taskType', 'Task Type', 'text', 1, 'TaskType'),        
+            ('taskType', 'Task Type', 'text', 1, 'TaskType'), 
+            ('NoOfErrors', 'No. Of Errors', 'text', 0, 'NoOfErrors'),             
             ('errorCategory', 'Error Category', 'text', 1, 'ErrorCategory'),
             ('errorSubCategory', 'Error Sub Category', 'text', 1, 'ErrorSubCategory'),        
             ('criticality', 'Criticality', 'text', 1, 'Criticality'),
