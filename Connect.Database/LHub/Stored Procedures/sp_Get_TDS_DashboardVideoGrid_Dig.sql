@@ -30,12 +30,9 @@
         1    = Completed
         0    = Incomplete
 
-    Modified Date : 2026-12-15
-    Modification  :
-        Removed dashboard View action.
-        Preserved empty action result set for Dapper.
-        Standardized grid metadata.
-        Retained OrderId ascending as default sorting.
+    Modified By    : Sathish Kumar
+    Modified Date  : 2026-12-16
+    Modification    : Modified page validation logic to ensure @Page is at least 1 and @PageSize is between 1 and 200.
 */
 
 CREATE PROCEDURE [LHub].[sp_Get_TDS_DashboardVideoGrid_Dig]
@@ -61,7 +58,7 @@ BEGIN
 
     SET @PageSize = CASE
         WHEN ISNULL(@PageSize, 0) < 1 THEN 10
-        WHEN @PageSize > 100 THEN 100
+        WHEN @PageSize > 200 THEN 200
         ELSE @PageSize
     END;
 

@@ -26,7 +26,7 @@ BEGIN
     SET @PageSize =
         CASE
             WHEN @PageSize IS NULL OR @PageSize < 1 THEN 10
-            WHEN @PageSize > 100 THEN 100
+            WHEN @PageSize > 200 THEN 200
             ELSE @PageSize
         END;
 
