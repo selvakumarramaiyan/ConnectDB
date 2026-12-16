@@ -1,6 +1,6 @@
 ﻿CREATE TABLE [dbo].[Tbl_SkillCheck_UserQuestion] (
     [UserQuestionId]    BIGINT          IDENTITY (1, 1) NOT NULL,
-    [QuestionId]        INT             NOT NULL,
+    [QuestionId]        INT             NULL,
     [UserId]            INT             NOT NULL,
     [EMPID]             NVARCHAR (100)  NULL,
     [AssessmentCycleId] BIGINT          NOT NULL,
@@ -39,7 +39,7 @@
     CONSTRAINT [FK_SkillCheck_UQ_Attempt] FOREIGN KEY ([AttemptId]) REFERENCES [dbo].[Tbl_SkillCheck_Attempt] ([AttemptId]),
     CONSTRAINT [FK_SkillCheck_UQ_Cycle] FOREIGN KEY ([AssessmentCycleId]) REFERENCES [dbo].[Tbl_SkillCheck_AssessmentCycle] ([CycleId]),
     CONSTRAINT [FK_SkillCheck_UQ_Master] FOREIGN KEY ([QuestionId]) REFERENCES [dbo].[Tbl_SkillCheck_QuestionMaster] ([QuestionId]),
-    CONSTRAINT [UQ_SkillCheck_UQ_Question] UNIQUE NONCLUSTERED ([AttemptId] ASC, [QuestionId] ASC),
+    --CONSTRAINT [UQ_SkillCheck_UQ_Question] UNIQUE NONCLUSTERED ([AttemptId] ASC, [QuestionId] ASC),
     CONSTRAINT [UQ_SkillCheck_UQ_Sequence] UNIQUE NONCLUSTERED ([AttemptId] ASC, [SequenceNo] ASC)
 );
 
