@@ -88,7 +88,6 @@
     <Build Include="dbo\Tables\TBL_Subprocess_Video_Library.sql" />
     <Build Include="dbo\Tables\TBL_STATUS_DETAILS.sql" />
     <Build Include="dbo\Tables\TBL_SOP_Info.sql" />
-    <Build Include="dbo\Tables\Tbl_SoftSkills_Download_Info.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_UserQuestion.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_ThirdAttemptApproval.sql" />
     <Build Include="dbo\Tables\Tbl_SkillCheck_QuestionMaster.sql" />
@@ -324,6 +323,16 @@
     <Build Include="LHub\Stored Procedures\sp_Get_TDS_DashboardVideoGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_DeleteClientHierarchy_Dig.sql" />
     <Build Include="Scripts\Database_Alterations_And_Index_Updates.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientSowGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientSopGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientOtherDocGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\SP_GetClientMsaGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientSubProcessGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientProcessManagerGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientProcessGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientContactGrid_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_GetClientActivityGrid_Dig.sql" />
+    <Build Include="LHub\Tables\Tbl_SoftSkills_Download_Info.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
