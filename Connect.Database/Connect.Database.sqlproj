@@ -71,6 +71,7 @@
     <Folder Include="LHub" />
     <Folder Include="LHub\Stored Procedures" />
     <Folder Include="LHub\Tables" />
+    <Folder Include="Scripts\Migrations" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
@@ -108,11 +109,8 @@
     <Build Include="dbo\Tables\TBL_Question_Ans_Master.sql" />
     <Build Include="dbo\Tables\TBL_Question_Ans_Details.sql" />
     <Build Include="dbo\Tables\tbl_PRS_Details.sql" />
-    <Build Include="dbo\Tables\tbl_PRS_BDM.sql" />
     <Build Include="dbo\Tables\tbl_PRS_Assigned_By.sql" />
-    <Build Include="dbo\Tables\tbl_PRS_Agency.sql" />
     <Build Include="dbo\Tables\TBL_PRODUCTION_HISTORY.sql" />
-    <Build Include="dbo\Tables\TBL_PRODUCTION.sql" />
     <Build Include="dbo\Tables\TBL_Process_Video_Library.sql" />
     <Build Include="dbo\Tables\TBL_Process_TermDate.sql" />
     <Build Include="dbo\Tables\TBL_Process_Subprocess_Master.sql" />
@@ -310,8 +308,8 @@
     <None Include="Scripts\SchemaUpdate.sql" />
     <None Include="Scripts\MasterTablesDataMapping.sql" />
     <Build Include="LHub\Stored Procedures\sp_Get_TDS_Dashboard_Dig.sql" />
-    <Build Include="Scripts\DBCompatibilityLevel.sql" />
-    <Build Include="Security\NT SERVICE_SQLSERVERAGENT.sql" />
+    <None Include="Scripts\DBCompatibilityLevel.sql" />
+    <None Include="Security\NT SERVICE_SQLSERVERAGENT.sql" />
     <Build Include="Conn\Tables\tbl_PRS_Agency.sql" />
     <Build Include="Conn\Tables\tbl_PRS_BDM.sql" />
     <Build Include="Conn\Tables\TBL_PRODUCTION.sql" />
@@ -322,7 +320,6 @@
     <Build Include="Conn\Stored Procedures\sp_Get_RoleTypes_Grid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_Get_TDS_DashboardVideoGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_DeleteClientHierarchy_Dig.sql" />
-    <Build Include="Scripts\Database_Alterations_And_Index_Updates.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientSowGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientSopGrid_Dig.sql" />
     <Build Include="Conn\Stored Procedures\SP_GetClientOtherDocGrid_Dig.sql" />
@@ -334,9 +331,13 @@
     <Build Include="Conn\Stored Procedures\sp_GetClientActivityGrid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsTrainingGrid_Dig.sql" />
     <Build Include="LHub\Tables\Tbl_SoftSkills_Download_Info.sql" />
+    <None Include="Scripts\Migrations\Database_Alterations_And_Index_Updates.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsArchivesGrid_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <PreDeploy Include="Script.PreDeployment.sql" />
   </ItemGroup>
 </Project>
