@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Attendance_History] (
+﻿CREATE TABLE [PConn].[TBL_Attendance_History] (
     [UID]                 INT              IDENTITY (1, 1) NOT NULL,
     [Name]                NVARCHAR (500)   NULL,
     [EmailID]             NVARCHAR (300)   NULL,
