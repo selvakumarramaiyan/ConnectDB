@@ -54,7 +54,7 @@ BEGIN
     -- 1. Pagination
     SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
     SET @PageSize = CASE WHEN @PageSize < 1 THEN 10
-                         WHEN @PageSize > 100 THEN 100
+                         WHEN @PageSize > 200 THEN 200
                          ELSE @PageSize END;
 
     -- 2. Normalize parameters
@@ -110,19 +110,22 @@ BEGIN
     SELECT Field, Header, Type, Sortable, SortKey
     FROM (VALUES
        -- ('compiledId', 'ID',        'text', 1, 'CompiledId'),
-        ('process',    'Process',   'text',   1, 'Process'),
+       
         ('clientName', 'Client',    'text',   1, 'ClientName'),
+         ('process',    'Process',   'text',   1, 'Process'),
        -- ('psid',       'PSID',      'text', 1, 'Psid'),
         ('fte',        'FTE',       'number', 1, 'Fte'),
         ('effDate',    'Eff. Date', 'date',   1, 'EffDate'),
+         ('ProcessCreatedBy',    'Created By', 'text',   0, 'ProcessCreatedBy'),
+          ('ProcessCreatedDate',    'Created Date', 'date',   1, 'ProcessCreatedDate'),
         ('active',     'Active',    'number', 1, 'Active')
     ) C(Field, Header, Type, Sortable, SortKey);
 
     -- 5. Result 4: Grid actions
     SELECT *
     FROM (VALUES        
-        ('actions', 'Actions',          'button', 'editProcess',      NULL,     'AllowedRole', '500', 'pi pi-pencil',  NULL, '80px', NULL),
-        ('actions', 'Delete',        'button', 'deleteProcess',    'danger', 'AllowedRole', '500', 'pi pi-trash',   NULL, '80px', NULL)
+        ('actions', 'Actions','button', 'editProcess',      NULL,     'AllowedRole', '500', 'pi pi-pencil',  NULL, '80px', NULL),
+        ('actions', 'Delete','button', 'deleteProcess',    'danger', 'AllowedRole', '500', 'pi pi-trash',   NULL, '80px', NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
 
     -- 6. Result 5: Grid filters
@@ -130,6 +133,6 @@ BEGIN
     FROM (VALUES
         ('active', 'Active Only', 'checkbox',
             CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,
-            CASE WHEN @Active = 1 THEN 1 ELSE 0 END)
+            1)
     ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
 END;
