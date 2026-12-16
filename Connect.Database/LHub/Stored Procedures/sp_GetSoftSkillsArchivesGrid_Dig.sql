@@ -48,7 +48,7 @@ Modification  :
 ===============================================================================
 */
 
-CREATE PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
+CREATE OR ALTER PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
@@ -69,7 +69,7 @@ BEGIN
 
     SET @PageSize = CASE
         WHEN ISNULL(@PageSize, 0) < 1 THEN 10
-        WHEN @PageSize > 100 THEN 100
+        WHEN @PageSize > 200 THEN 200
         ELSE @PageSize
     END;
 
