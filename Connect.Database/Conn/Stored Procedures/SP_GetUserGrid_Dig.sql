@@ -1,4 +1,41 @@
-﻿
+﻿/*
+===============================================================================
+Procedure Name : [Conn].[SP_GetUserGrid_Dig]
+
+Description    : Retrieves User records for the Global Grid.
+                 Supports pagination, searching, dynamic sorting,
+                 Active status filtering, and manager hierarchy search.
+
+Table Used     : [Conn].[TBL_USERS_MASTERS]
+
+Actual Columns :
+                 User_ID, Username, First_Name, Last_Name, Title,
+                 Email, Phone, Reporting_manager, Is_Manager, Role_Id,
+                 Active, Createdby, Createddate, UpdatedBy, Updateddate,
+                 Login_Status, Location, DOJ, ShiftType, IsMIS, Entity,
+                 PA, IsMFA, EmailNotify, RoleName
+
+Result Sets    :
+                 1. Paginated User records.
+                 2. Total record count.
+                 3. Grid column configuration.
+                 4. Grid action configuration.
+                 5. Grid filter configuration.
+
+-- Test execution
+
+-- 1. Default execution (10 records)
+EXEC [Conn].[SP_GetUserGrid_Dig]
+    @Page = 1,
+    @PageSize = 10;
+
+GO
+
+Created By     : Karthikeyan
+Created Date   : 2026-12-16
+===============================================================================
+*/
+
 CREATE PROCEDURE [Conn].[SP_GetUserGrid_Dig]
 (
     @Page INT = 1,
@@ -17,7 +54,7 @@ BEGIN
 
     SET @PageSize = CASE
                         WHEN @PageSize < 1 THEN 10
-                        WHEN @PageSize > 100 THEN 100
+                        WHEN @PageSize > 200 THEN 200
                         ELSE @PageSize
                     END;
 

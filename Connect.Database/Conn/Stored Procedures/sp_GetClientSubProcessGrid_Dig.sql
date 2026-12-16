@@ -58,7 +58,7 @@ BEGIN
     -- 1. Pagination
     SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
     SET @PageSize = CASE WHEN @PageSize < 1 THEN 10
-                         WHEN @PageSize > 100 THEN 100
+                         WHEN @PageSize > 200 THEN 200
                          ELSE @PageSize END;
 
     -- 2. Normalize parameters
@@ -127,18 +127,21 @@ BEGIN
     SELECT Field, Header, Type, Sortable, SortKey
     FROM (VALUES
        -- ('compiledId', 'ID',          'number', 1, 'CompiledId'),
-        ('process',    'Process',     'text',   1, 'Process'),
-        ('subProcess', 'Sub Process', 'text',   1, 'SubProcess'),
         ('clientName', 'Client',      'text',   1, 'ClientName'),
+        ('process',    'Process',     'text',   1, 'Process'),
+        ('subProcess', 'Sub Process', 'text',   1, 'SubProcess'),       
         ('effDate',    'Eff. Date',   'date',   1, 'EffDate'),
+         ('SubprocessCreatedBy',    'Created By',   'text',   1, 'SubprocessCreatedBy'),
+         ('SubprocessCreatedDate',    'Created Date',   'date',   1, 'SubprocessCreatedDate'),
         ('active',     'Active',      'number', 1, 'Active')
     ) C(Field, Header, Type, Sortable, SortKey);
 
     -- 5. Result 4: Grid actions
     SELECT *
     FROM (VALUES
-        ('actions', 'Edit',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
-        ('actions', 'Delete', 'button', 'deleteSubProcess', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, NULL, NULL)
+        ('actions', 'Edit',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '80px', NULL),
+        ('actions', 'Delete', 'button', 'deleteSubProcess', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, '80px', NULL),
+        ('active', 'Style', 'badge', 'active', NULL, NULL, NULL, NULL, 'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
 
     -- 6. Result 5: Grid filters
@@ -146,6 +149,6 @@ BEGIN
     FROM (VALUES
         ('active', 'Active Only', 'checkbox',
             CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,
-            CASE WHEN @Active = 1 THEN 1 ELSE 0 END)
+            1)
     ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
 END;

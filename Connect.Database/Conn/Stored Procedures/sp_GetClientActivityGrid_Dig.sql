@@ -64,7 +64,7 @@ BEGIN
     -- 1. Pagination
     SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
     SET @PageSize = CASE WHEN @PageSize < 1 THEN 10
-                         WHEN @PageSize > 100 THEN 100
+                         WHEN @PageSize > 200 THEN 200
                          ELSE @PageSize END;
 
     -- 2. Normalize parameters
@@ -154,13 +154,14 @@ BEGIN
     SELECT Field, Header, Type, Sortable, SortKey
     FROM (VALUES
         --('aid',            'ID',           'number', 1, 'Aid'),
-        ('activityName',   'Activity',     'text',   1, 'ActivityName'),
+        
         ('processName',    'Process',      'text',   1, 'ProcessName'),
         ('subProcessName', 'Sub Process',  'text',   1, 'SubProcessName'),
+        ('activityName',   'Activity',     'text',   1, 'ActivityName'),
+         ('effDate',        'Eff. Date',    'date',   1, 'EffDate'),
         ('frequency',      'Frequency',    'text',   1, 'Frequency'),
         ('slaTat',         'SLA TAT',      'text',   1, 'SlaTat'),
-        ('slaAccuracy',    'SLA Accuracy', 'number', 1, 'SlaAccuracy'),
-        ('effDate',        'Eff. Date',    'date',   1, 'EffDate'),
+        ('slaAccuracy',    'SLA Accuracy', 'number', 1, 'SlaAccuracy'),       
         ('termDate',       'Term Date',    'date',   1, 'TermDate'),
         ('active',         'Active',       'number', 1, 'Active')
     ) C(Field, Header, Type, Sortable, SortKey);
@@ -178,6 +179,6 @@ BEGIN
     FROM (VALUES
         ('active', 'Active Only', 'checkbox',
             CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,
-            CASE WHEN @Active = 1 THEN 1 ELSE 0 END)
+            1)
     ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
 END;

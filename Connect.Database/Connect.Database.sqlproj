@@ -333,6 +333,7 @@
     <Build Include="LHub\Tables\Tbl_SoftSkills_Download_Info.sql" />
     <None Include="Scripts\Migrations\Database_Alterations_And_Index_Updates.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsArchivesGrid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_DeleteTDSMenuHierarchy_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
