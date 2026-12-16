@@ -1,4 +1,4 @@
-
+﻿
 /*
     ===============================================================================
     Procedure Name : [Conn].[sp_Get_RoleTypes_Grid_Dig]
@@ -22,7 +22,7 @@
     ===============================================================================
 */
 
-CREATE PROCEDURE [Conn].[sp_Get_RoleTypes_Grid_Dig]
+CREATE   PROCEDURE [Conn].[sp_Get_RoleTypes_Grid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
@@ -45,7 +45,7 @@ BEGIN
 
     SET @PageSize = CASE
                         WHEN @PageSize < 1 THEN 10
-                        WHEN @PageSize > 100 THEN 100
+                        WHEN @PageSize > 200 THEN 200
                         ELSE @PageSize
                     END;
 
@@ -164,20 +164,26 @@ BEGIN
     -- Result Set 4 : Grid Actions
     ------------------------------------------------------------
     SELECT
+        FieldName,
         Label,
         Type,
         Method,
         Variant,
         HideWhenField,
         HideWhenEquals,
-        Icon
+        Icon,
+        CssClass
     FROM
     (
         VALUES
-            ('View', 'link', 'viewRole', NULL, NULL, NULL, 'pi pi-eye'),
-            ('Edit', 'button', 'editRole', NULL, NULL, NULL, 'pi pi-pencil'),
-            ('Deactivate', 'button', 'deactivateRole', 'danger', 'active', CAST(0 AS INT), 'pi pi-trash')
-    ) A(Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon);
+            ('actions', 'View', 'link', 'viewRole', NULL, NULL, NULL, 'pi pi-eye', NULL),
+            ('actions', 'Edit', 'button', 'editRole', NULL, NULL, NULL, 'pi pi-pencil', NULL),
+            ('actions', 'Deactivate', 'button', 'deactivateRole', 'danger', 'active', CAST(0 AS INT), 'pi pi-trash', NULL),
+            ('active', 'Style', 'badge', 'active', 'success', 'active', CAST(0 AS BIT), CAST(NULL AS NVARCHAR(100)),
+                'background-color: #dcfce7 !important; color: #166534 !important; padding: 4px 8px !important; border-radius: 6px !important;'),
+            ('active', 'Style', 'badge', 'active', 'danger', 'active', CAST(1 AS BIT), CAST(NULL AS NVARCHAR(100)),
+                'background-color: #fee2e2 !important; color: #991b1b !important; padding: 4px 8px !important; border-radius: 6px !important;')
+    ) A(FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass);
 
     ------------------------------------------------------------
     -- Result Set 5 : Grid Filters

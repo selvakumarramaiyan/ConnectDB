@@ -60,7 +60,7 @@ BEGIN
     -- 1. Pagination
     SET @Page = CASE WHEN @Page < 1 THEN 1 ELSE @Page END;
     SET @PageSize = CASE WHEN @PageSize < 1 THEN 10
-                         WHEN @PageSize > 100 THEN 100
+                         WHEN @PageSize > 200 THEN 200
                          ELSE @PageSize END;
 
     -- 2. Normalize parameters
@@ -159,6 +159,6 @@ BEGIN
     FROM (VALUES
         ('active', 'Active Only', 'checkbox',
             CAST(NULL AS NVARCHAR(20)), CAST(NULL AS NVARCHAR(100)), 0,
-            CASE WHEN @Active = 1 THEN 1 ELSE 0 END)
+           1)
     ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
 END;

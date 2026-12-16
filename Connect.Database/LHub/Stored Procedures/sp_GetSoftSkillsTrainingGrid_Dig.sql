@@ -37,6 +37,10 @@
         @GridType = 'SUBPROCESS',
         @Page = 1,
         @PageSize = 10;
+
+    Modified By    : Sathish Kumar
+    Modified Date  : 2026-12-16
+    Modification    : Modified page validation logic to ensure @Page is at least 1 and @PageSize is between 1 and 200.
 */
 
 CREATE PROCEDURE LHub.sp_GetSoftSkillsTrainingGrid_Dig
@@ -59,7 +63,7 @@ BEGIN
 
     SET @PageSize = CASE
         WHEN ISNULL(@PageSize, 0) < 1 THEN 10
-        WHEN @PageSize > 100 THEN 100
+        WHEN @PageSize > 200 THEN 200
         ELSE @PageSize
     END;
 
