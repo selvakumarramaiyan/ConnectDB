@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Security_Protocol_Users] (
+﻿CREATE TABLE [Conn].[TBL_Security_Protocol_Users] (
     [UId]                 INT            IDENTITY (1, 1) NOT NULL,
     [VId]                 INT            NULL,
     [UserId]              INT            NULL,

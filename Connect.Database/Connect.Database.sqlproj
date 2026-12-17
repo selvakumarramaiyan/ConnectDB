@@ -104,7 +104,6 @@
     <Build Include="dbo\Tables\TBL_Security_Result_Details.sql" />
     <Build Include="dbo\Tables\TBL_Security_Ques_Ans_Master.sql" />
     <Build Include="dbo\Tables\TBL_Security_Ques_Ans_Details.sql" />
-    <Build Include="dbo\Tables\TBL_Security_Protocol_Users.sql" />
     <Build Include="dbo\Tables\TBL_Security_Protocol_Master.sql" />
     <Build Include="dbo\Tables\TBL_SEARCH_DETAILS.sql" />
     <Build Include="dbo\Tables\TBL_Result_Details_History.sql" />
@@ -338,6 +337,7 @@
     <Build Include="LHub\Stored Procedures\sp_DeleteTDSMenuHierarchy_Dig.sql" />
     <Build Include="PConn\Tables\TBL_Attendance_History.sql" />
     <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
+    <Build Include="Conn\Tables\TBL_Security_Protocol_Users.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

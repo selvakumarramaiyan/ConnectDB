@@ -42,3 +42,154 @@ SELECT
     [ModifiedOn],
     [ModifiedBy]
 FROM [SourceDatabaseName].[Conn].[Tbl_Process_Master_Dig];
+
+USE [TargetDatabaseName];
+GO
+
+SET XACT_ABORT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    -- Preserve original PrId values
+    SET IDENTITY_INSERT [Conn].[TBL_PRACTICE_AREA_MASTER] ON;
+
+    INSERT INTO [Conn].[TBL_PRACTICE_AREA_MASTER]
+    (
+        PrId,
+        Practice,
+        Active,
+        CreatedOn,
+        CreatedById,
+        ModifiedOn,
+        ModifiedById
+    )
+    SELECT
+        S.PrId,
+        S.Practice,
+        S.Active,
+        S.CreatedOn,
+        S.CreatedById,
+        S.ModifiedOn,
+        S.ModifiedById
+    FROM [SourceDatabaseName].[Conn].[TBL_PRACTICE_AREA_MASTER] S
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM [Conn].[TBL_PRACTICE_AREA_MASTER] T
+        WHERE T.PrId = S.PrId
+    );
+
+    SELECT @@ROWCOUNT AS InsertedRecords;
+
+    SET IDENTITY_INSERT [Conn].[TBL_PRACTICE_AREA_MASTER] OFF;
+
+    COMMIT TRANSACTION;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    BEGIN TRY
+        SET IDENTITY_INSERT [Conn].[TBL_PRACTICE_AREA_MASTER] OFF;
+    END TRY
+    BEGIN CATCH
+        -- Preserve the original error
+    END CATCH;
+
+    THROW;
+END CATCH;
+GO
+
+USE [TargetDatabaseName];
+GO
+
+SET XACT_ABORT ON;
+
+DECLARE @IsIdentity BIT = 0;
+DECLARE @IdentityEnabled BIT = 0;
+DECLARE @InsertedCount INT = 0;
+
+BEGIN TRY
+
+    IF OBJECT_ID(N'[SourceDatabaseName].[Conn].[tbl_ClientProcessManager_Dig]', 'U') IS NULL
+        THROW 51001, 'Source table does not exist.', 1;
+
+    IF OBJECT_ID(N'[Conn].[tbl_ClientProcessManager_Dig]', 'U') IS NULL
+        THROW 51002, 'Target table does not exist.', 1;
+
+    SET @IsIdentity = ISNULL(
+        COLUMNPROPERTY(
+            OBJECT_ID(N'[Conn].[tbl_ClientProcessManager_Dig]'),
+            'Id',
+            'IsIdentity'
+        ), 0
+    );
+
+    BEGIN TRANSACTION;
+
+    IF @IsIdentity = 1
+    BEGIN
+        SET IDENTITY_INSERT [Conn].[tbl_ClientProcessManager_Dig] ON;
+        SET @IdentityEnabled = 1;
+    END;
+
+    INSERT INTO [Conn].[tbl_ClientProcessManager_Dig]
+    (
+        [Id],
+        [ClientId],
+        [ProcessId],
+        [ManagerUserId],
+        [UserId],
+        [Active],
+        [CreatedById],
+        [CreatedOn],
+        [ModifiedById],
+        [ModifiedOn]
+    )
+    SELECT
+        S.[Id],
+        S.[ClientId],
+        S.[ProcessId],
+        S.[ManagerUserId],
+        S.[UserId],
+        S.[Active],
+        S.[CreatedById],
+        S.[CreatedOn],
+        S.[ModifiedById],
+        S.[ModifiedOn]
+    FROM [SourceDatabaseName].[Conn].[tbl_ClientProcessManager_Dig] AS S
+    WHERE NOT EXISTS
+    (
+        SELECT 1
+        FROM [Conn].[tbl_ClientProcessManager_Dig] AS T
+        WHERE T.[Id] = S.[Id]
+    );
+
+    SET @InsertedCount = @@ROWCOUNT;
+
+    IF @IdentityEnabled = 1
+    BEGIN
+        SET IDENTITY_INSERT [Conn].[tbl_ClientProcessManager_Dig] OFF;
+        SET @IdentityEnabled = 0;
+    END;
+
+    COMMIT TRANSACTION;
+
+    SELECT @InsertedCount AS InsertedRecords;
+
+END TRY
+BEGIN CATCH
+
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    IF @IdentityEnabled = 1
+    BEGIN
+        SET IDENTITY_INSERT [Conn].[tbl_ClientProcessManager_Dig] OFF;
+    END;
+
+    THROW;
+
+END CATCH;
+GO
