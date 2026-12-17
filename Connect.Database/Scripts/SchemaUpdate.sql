@@ -29,6 +29,7 @@ ALTER SCHEMA [Conn] TRANSFER [dbo].[TBL_ROLETYPES];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[TBL_PRODUCTION];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[tbl_PRS_Agency];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[tbl_PRS_BDM];
+ALTER SCHEMA [Conn] TRANSFER [dbo].[TBL_Security_Protocol_Users];
 GO
 
 -- Move stored procedures from dbo to Conn
@@ -36,6 +37,26 @@ ALTER SCHEMA [Conn] TRANSFER [dbo].[SP_User_Client_Assign];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[SP_User_Client_Update];
 
 GO
+
+
+--------------------------------------------
+-- Create PConn schema if it does not exist
+--------------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'PConn')
+BEGIN
+    EXEC('CREATE SCHEMA [PConn] AUTHORIZATION [dbo]');
+END;
+GO
+
+-- Move tables from dbo to PConn
+ALTER SCHEMA [PConn] TRANSFER [dbo].[TBL_Attendance_History];
+GO
+
+-- Move stored procedures from dbo to PConn
+
+
+
+
 
 -- Verify tables
 SELECT
