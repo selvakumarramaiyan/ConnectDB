@@ -132,7 +132,7 @@ BEGIN
     SELECT *
     INTO #FilteredRows
     FROM #GridRows
-    WHERE (@Active IS NULL OR Active = @Active)
+    WHERE (ISNULL(@Active, 0) = 0 OR Active = 1)
       AND
       (
           @Search IS NULL
@@ -185,7 +185,8 @@ BEGIN
         SELECT Field, Header, Type, Sortable, SortKey
         FROM (VALUES
             ('vId', 'ID', 'number', 1, 'VId'),
-            ('training', 'Process Name', 'text', 1, 'Training')
+            ('training', 'Process Name', 'text', 1, 'Training'),
+            ('active', 'Active', 'boolean', 1, 'Active')
         ) C(Field, Header, Type, Sortable, SortKey);
     END
     ELSE IF @GridType = N'MODULE'
@@ -194,7 +195,8 @@ BEGIN
         FROM (VALUES
             ('vId', 'ID', 'number', 1, 'VId'),
             ('processName', 'Process', 'text', 1, 'ProcessName'),
-            ('training', 'Module Name', 'text', 1, 'Training')
+            ('training', 'Module Name', 'text', 1, 'Training'),
+            ('active', 'Active', 'boolean', 1, 'Active')
         ) C(Field, Header, Type, Sortable, SortKey);
     END
     ELSE
@@ -204,7 +206,8 @@ BEGIN
             ('vId', 'ID', 'number', 1, 'VId'),
             ('processName', 'Process', 'text', 1, 'ProcessName'),
             ('training', 'SubProcess Name', 'text', 1, 'Training'),
-            ('moduleName', 'Module', 'text', 1, 'ModuleName')
+            ('moduleName', 'Module', 'text', 1, 'ModuleName'),
+            ('active', 'Active', 'boolean', 1, 'Active')
         ) C(Field, Header, Type, Sortable, SortKey);
     END;
 

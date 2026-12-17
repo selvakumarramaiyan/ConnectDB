@@ -115,7 +115,7 @@ BEGIN
         ) AS HasFile
     INTO #ArchiveDetails
     FROM [LHub].[Tbl_SoftSkills_Download_Info] A
-    WHERE (@Active IS NULL OR A.Active = @Active)
+    WHERE (ISNULL(@Active, 0) = 0 OR A.Active = 1)
       AND
       (
           @Search IS NULL
