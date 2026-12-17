@@ -34,10 +34,14 @@ EXEC [Conn].[sp_GetClientProcessGrid_Dig]
 
 Created By     : Karthikeyan
 Created Date   : 2026-12-14
+
+Modified BY    : Sathish Kumar
+Modified Date  : 2026-12-17
+Modified Reason: Edited Created by which was showing UserId to User Name
 ===============================================================================
 */
 
-CREATE   PROCEDURE [Conn].[sp_GetClientProcessGrid_Dig]
+ALTER PROCEDURE [Conn].[sp_GetClientProcessGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -79,6 +83,14 @@ BEGIN
             c.Eff_Date               AS EffDate,
             c.FTE                    AS Fte,
             c.Process_Createdby      AS ProcessCreatedBy,
+            COALESCE(
+                NULLIF(LTRIM(RTRIM(CONCAT(
+                LTRIM(RTRIM(u.First_Name)),
+                '' '',
+                LTRIM(RTRIM(u.Last_Name))
+                ))), ''''),
+                CONVERT(NVARCHAR(20), c.Process_Createdby)
+                ) AS ProcessCreatedByName,
             c.Process_Createddate    AS ProcessCreatedDate,
             c.Process_Updatedby      AS ProcessUpdatedBy,
             c.Process_updateddate    AS ProcessUpdatedDate
@@ -86,6 +98,8 @@ BEGIN
         FROM [Conn].[TBL_CLIENT_COMPILED] c
         LEFT JOIN [Conn].[TBL_CLIENT_DETAILS_LIST] cl
                ON cl.ClientId = c.ClientID
+        LEFT JOIN [Conn].[TBL_USERS_MASTERS] u
+               ON u.User_ID = c.Process_Createdby
         WHERE c.ClientID = @ClientId
           AND c.ParentID IS NULL
           AND (@Active IS NULL OR c.Active = @Active)
@@ -116,8 +130,8 @@ BEGIN
        -- ('psid',       'PSID',      'text', 1, 'Psid'),
         ('fte',        'FTE',       'number', 1, 'Fte'),
         ('effDate',    'Eff. Date', 'date',   1, 'EffDate'),
-         ('ProcessCreatedBy',    'Created By', 'text',   0, 'ProcessCreatedBy'),
-          ('ProcessCreatedDate',    'Created Date', 'date',   1, 'ProcessCreatedDate'),
+        ('processCreatedByName', 'Created By', 'text', 0, 'ProcessCreatedByName'),          
+        ('ProcessCreatedDate',    'Created Date', 'date',   1, 'ProcessCreatedDate'),
         ('active',     'Active',    'number', 1, 'Active')
     ) C(Field, Header, Type, Sortable, SortKey);
 
@@ -125,7 +139,8 @@ BEGIN
     SELECT *
     FROM (VALUES        
         ('actions', 'Actions','button', 'editProcess',      NULL,     'AllowedRole', '500', 'pi pi-pencil',  NULL, '80px', NULL),
-        ('actions', 'Delete','button', 'deleteProcess',    'danger', 'AllowedRole', '500', 'pi pi-trash',   NULL, '80px', NULL)
+        ('actions', 'Delete','button', 'deleteProcess',    'danger', 'AllowedRole', '500', 'pi pi-trash',   NULL, '80px', NULL),
+        ('active', 'Style', 'badge', 'active', NULL, NULL, NULL, NULL, 'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
 
     -- 6. Result 5: Grid filters
