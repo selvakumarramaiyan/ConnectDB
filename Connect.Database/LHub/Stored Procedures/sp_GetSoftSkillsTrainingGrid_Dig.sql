@@ -51,7 +51,7 @@ CREATE PROCEDURE LHub.sp_GetSoftSkillsTrainingGrid_Dig
     @Search NVARCHAR(200) = NULL,
     @SortBy NVARCHAR(50) = N'Training',
     @SortDirection NVARCHAR(4) = N'DESC',
-    @Active BIT = 1
+    @Active BIT = NULL
 )
 AS
 BEGIN
@@ -132,7 +132,7 @@ BEGIN
     SELECT *
     INTO #FilteredRows
     FROM #GridRows
-    WHERE (ISNULL(@Active, 0) = 0 OR Active = 1)
+    WHERE (@Active IS NULL OR Active = @Active)
       AND
       (
           @Search IS NULL
