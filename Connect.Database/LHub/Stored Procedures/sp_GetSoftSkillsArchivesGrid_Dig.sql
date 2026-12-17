@@ -55,7 +55,7 @@ CREATE PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
     @Search NVARCHAR(200) = NULL,
     @SortBy NVARCHAR(50) = N'DownId',
     @SortDirection NVARCHAR(4) = N'DESC',
-    @Active BIT = 1
+    @Active BIT = NULL
 )
 AS
 BEGIN
@@ -115,7 +115,7 @@ BEGIN
         ) AS HasFile
     INTO #ArchiveDetails
     FROM [LHub].[Tbl_SoftSkills_Download_Info] A
-    WHERE (ISNULL(@Active, 0) = 0 OR A.Active = 1)
+    WHERE (@Active IS NULL OR Active = @Active)
       AND
       (
           @Search IS NULL
