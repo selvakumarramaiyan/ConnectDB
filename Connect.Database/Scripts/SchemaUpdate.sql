@@ -29,6 +29,7 @@ ALTER SCHEMA [Conn] TRANSFER [dbo].[TBL_ROLETYPES];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[TBL_PRODUCTION];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[tbl_PRS_Agency];
 ALTER SCHEMA [Conn] TRANSFER [dbo].[tbl_PRS_BDM];
+ALTER SCHEMA [Conn] TRANSFER [dbo].[TBL_Security_Protocol_Users];
 GO
 
 -- Move stored procedures from dbo to Conn
