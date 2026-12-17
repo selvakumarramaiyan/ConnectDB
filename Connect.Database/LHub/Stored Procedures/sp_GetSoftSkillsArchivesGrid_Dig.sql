@@ -42,13 +42,13 @@ EXEC [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
     @Page = 1,
     @PageSize = 10;
 
-Modified By   :
-Modified Date :
-Modification  :
+Modified By   : Sathish Kumar
+Modified Date : 2026-12-17
+Modification  : View to Actions 
 ===============================================================================
 */
 
-CREATE PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
+CREATE OR ALTER PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
@@ -208,7 +208,7 @@ BEGIN
         DateFormat
     FROM (VALUES
         (
-            N'actions', N'View PDF', N'link', N'viewArchiveFile',
+            N'actions', N'Actions', N'link', N'viewArchiveFile',
             CAST(NULL AS NVARCHAR(30)),
             CAST(N'hasFile' AS NVARCHAR(50)),
             CAST(N'false' AS NVARCHAR(50)),

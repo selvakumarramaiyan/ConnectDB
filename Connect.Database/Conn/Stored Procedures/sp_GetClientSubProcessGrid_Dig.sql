@@ -37,6 +37,10 @@ EXEC [Conn].[sp_GetClientSubProcessGrid_Dig]
 
 Created By     : Karthikeyan
 Created Date   : 2026-12-14
+
+Modified By    : Sathish Kumar
+Modified Date  : 2026-12-17
+Modification   : View to Actions on grid
 ===============================================================================
 */
 
@@ -149,7 +153,7 @@ BEGIN
     -- 5. Result 4: Grid actions
     SELECT *
     FROM (VALUES
-        ('actions', 'Edit',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '80px', NULL),
+        ('actions', 'Actions',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '80px', NULL),
         ('actions', 'Delete', 'button', 'deleteSubProcess', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, '80px', NULL),
         ('active', 'Style', 'badge', 'active', NULL, NULL, NULL, NULL, 'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
