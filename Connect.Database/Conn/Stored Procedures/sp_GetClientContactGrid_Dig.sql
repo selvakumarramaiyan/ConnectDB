@@ -59,7 +59,7 @@ BEGIN
 
     SET @PageSize = CASE
                         WHEN @PageSize < 1 THEN 10
-                        WHEN @PageSize > 100 THEN 100
+                        WHEN @PageSize > 200 THEN 200
                         ELSE @PageSize
                     END;
 
@@ -154,12 +154,13 @@ BEGIN
     -- 5. Result 3: Grid columns
     SELECT Field, Header, Type, Sortable, SortKey
     FROM (VALUES
-        ('CCID',          'Contact ID',   'number', 1, 'CCID'),
+       -- ('CCID',          'Contact ID',   'number', 1, 'CCID'),
         ('contactName',   'Contact Name', 'text',   1, 'ContactName'),
         ('designation',   'Designation',  'text',   1, 'Designation'),
         ('contactNumber', 'Phone',        'text',   1, 'ContactNumber'),
         ('emailID',       'Email',        'text',   1, 'EmailID'),
-        ('createdDate',   'Created Date', 'date',   1, 'CreatedDate')
+        ('createdDate',   'Created Date', 'date',   1, 'CreatedDate'),
+        ('CreatedByName',   'Created By', 'text',   1, 'CreatedDate')
     ) C(Field, Header, Type, Sortable, SortKey);
 
     -- 6. Result 4: Grid actions

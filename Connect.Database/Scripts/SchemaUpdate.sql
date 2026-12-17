@@ -37,6 +37,26 @@ ALTER SCHEMA [Conn] TRANSFER [dbo].[SP_User_Client_Update];
 
 GO
 
+
+--------------------------------------------
+-- Create PConn schema if it does not exist
+--------------------------------------------
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'PConn')
+BEGIN
+    EXEC('CREATE SCHEMA [PConn] AUTHORIZATION [dbo]');
+END;
+GO
+
+-- Move tables from dbo to PConn
+ALTER SCHEMA [PConn] TRANSFER [dbo].[TBL_Attendance_History];
+GO
+
+-- Move stored procedures from dbo to PConn
+
+
+
+
+
 -- Verify tables
 SELECT
     s.name AS SchemaName,

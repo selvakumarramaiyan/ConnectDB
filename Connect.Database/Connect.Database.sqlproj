@@ -72,6 +72,9 @@
     <Folder Include="LHub\Stored Procedures" />
     <Folder Include="LHub\Tables" />
     <Folder Include="Scripts\Migrations" />
+    <Folder Include="PConn\" />
+    <Folder Include="PConn\Tables\" />
+    <Folder Include="PConn\Stored Procedures\" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
@@ -144,7 +147,6 @@
     <Build Include="dbo\Tables\Tbl_CalenderEvent.sql" />
     <Build Include="dbo\Tables\TBL_BILLING_MASTER.sql" />
     <Build Include="dbo\Tables\TBL_BILLING_DETAILS.sql" />
-    <Build Include="dbo\Tables\TBL_Attendance_History.sql" />
     <Build Include="dbo\Tables\AuthTokens.sql" />
     <Build Include="dbo\Views\vw_SkillCheck_SubProcesses.sql" />
     <Build Include="dbo\Views\vw_SkillCheck_Processes.sql" />
@@ -333,6 +335,9 @@
     <Build Include="LHub\Tables\Tbl_SoftSkills_Download_Info.sql" />
     <None Include="Scripts\Migrations\Database_Alterations_And_Index_Updates.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsArchivesGrid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_DeleteTDSMenuHierarchy_Dig.sql" />
+    <Build Include="PConn\Tables\TBL_Attendance_History.sql" />
+    <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
