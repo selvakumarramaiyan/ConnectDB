@@ -1,5 +1,4 @@
-﻿
-/*
+﻿/*
 ===============================================================================
 Procedure Name : [Conn].[SP_GetClientContactGrid_Dig]
 
@@ -10,9 +9,10 @@ Table Used     : [Conn].[TBL_Client_Contact]
 
 Actual Columns :
                  CCID, ClientID, ContactName, Designation,
-                 ContactNumber, EmailID, CreatedDate, CreatedByID,
-                 CreatedByName, UpdatedDate, UpdatedByID,
-                 UpdatedByName, Active, Code, Extension
+                 ContactNumber, EmailID, Description,
+                 CreatedDate, CreatedByID, CreatedByName,
+                 UpdatedDate, UpdatedByID, UpdatedByName,
+                 Active, Code, Extension
 
 Result Sets    :
                  1. Paginated Contact records.
@@ -21,7 +21,8 @@ Result Sets    :
                  4. Grid action configuration.
                  5. Grid filter configuration.
 
--- Test execution
+Test Execution :
+
 EXEC [Conn].[SP_GetClientContactGrid_Dig]
     @ClientId = 75,
     @Page = 1,
@@ -30,7 +31,6 @@ EXEC [Conn].[SP_GetClientContactGrid_Dig]
 EXEC [Conn].[SP_GetClientContactGrid_Dig]
     @ClientId = 75,
     @Active = 1;
-GO
 
 Created By     : Karthikeyan
 Created Date   : 2026-12-14
@@ -38,10 +38,15 @@ Created Date   : 2026-12-14
 Modified By    : Sathish Kumar
 Modified Date  : 2026-12-17
 Modification   : View to Actions on grid
+
+Modified By    : Vasudevan M
+Modified Date  : 2026-12-18
+Modification   : Added Description field to contact records,
+                 searching, sorting and grid column configuration.
 ===============================================================================
 */
 
-CREATE OR ALTER PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
+CREATE PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -49,7 +54,7 @@ CREATE OR ALTER PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
     @Search NVARCHAR(200) = NULL,
     @SortBy NVARCHAR(50) = 'ContactName',
     @SortDirection NVARCHAR(4) = 'ASC',
-    @Active bit = NULL
+    @Active BIT = NULL
 )
 AS
 BEGIN
@@ -77,13 +82,14 @@ BEGIN
         END;
 
     -- 3. Validate sorting columns (whitelist)
-    IF @SortBy NOT IN
+    IF @SortBy IS NULL OR @SortBy NOT IN
     (
         'CCID',
         'ContactName',
         'Designation',
         'ContactNumber',
         'EmailID',
+        'Description',
         'CreatedDate',
         'UpdatedDate'
     )
@@ -105,6 +111,7 @@ BEGIN
             Designation,
             ContactNumber,
             EmailID,
+            Description,
             CreatedDate,
             CreatedByID,
             CreatedByName,
@@ -123,6 +130,7 @@ BEGIN
                 OR Designation   LIKE ''%'' + @Search + ''%''
                 OR ContactNumber LIKE ''%'' + @Search + ''%''
                 OR EmailID       LIKE ''%'' + @Search + ''%''
+                OR Description   LIKE ''%'' + @Search + ''%''
               )
         ORDER BY ' + @OrderBy + N'
         OFFSET (@Page - 1) * @PageSize ROWS
@@ -139,6 +147,7 @@ BEGIN
                 OR Designation   LIKE ''%'' + @Search + ''%''
                 OR ContactNumber LIKE ''%'' + @Search + ''%''
                 OR EmailID       LIKE ''%'' + @Search + ''%''
+                OR Description   LIKE ''%'' + @Search + ''%''
               );
     ';
 
@@ -158,13 +167,13 @@ BEGIN
     -- 5. Result 3: Grid columns
     SELECT Field, Header, Type, Sortable, SortKey
     FROM (VALUES
-       -- ('CCID',          'Contact ID',   'number', 1, 'CCID'),
-        ('contactName',   'Contact Name', 'text',   1, 'ContactName'),
-        ('designation',   'Designation',  'text',   1, 'Designation'),
-        ('contactNumber', 'Phone',        'text',   1, 'ContactNumber'),
-        ('emailID',       'Email',        'text',   1, 'EmailID'),
-        ('createdDate',   'Created Date', 'date',   1, 'CreatedDate'),
-        ('CreatedByName',   'Created By', 'text',   1, 'CreatedDate')
+        ('contactName',   'Contact Name', 'text', 1, 'ContactName'),
+        ('designation',   'Designation',  'text', 1, 'Designation'),
+        ('contactNumber', 'Phone',        'text', 1, 'ContactNumber'),
+        ('emailID',       'Email',        'text', 1, 'EmailID'),
+        ('description',   'Description',  'text', 1, 'Description'),
+        ('createdDate',   'Created Date', 'date', 1, 'CreatedDate'),
+        ('CreatedByName', 'Created By',   'text', 1, 'CreatedDate')
     ) C(Field, Header, Type, Sortable, SortKey);
 
     -- 6. Result 4: Grid actions
@@ -196,13 +205,15 @@ BEGIN
     );
 
     -- 7. Result 5: Grid filters
-    SELECT Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue
+    SELECT Field, Label, InputType, Format,
+           DropdownFunction, IsRequired, DefaultValue
     FROM (VALUES
         ('active', 'Active Only', 'checkbox',
             CAST(NULL AS NVARCHAR(20)),
             CAST(NULL AS NVARCHAR(100)),
             0,
             1)
-    ) F(Field, Label, InputType, Format, DropdownFunction, IsRequired, DefaultValue);
+    ) F(Field, Label, InputType, Format,
+        DropdownFunction, IsRequired, DefaultValue);
 
 END;
