@@ -153,8 +153,10 @@ BEGIN
     -- 5. Result 4: Grid actions
     SELECT *
     FROM (VALUES
-        ('actions', 'Actions',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '80px', NULL),
-        ('actions', 'Delete', 'button', 'deleteSubProcess', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, '80px', NULL),
+        ('actions', 'Actions','button', 'viewProcess',      NULL, Null ,Null , 'pi pi-eye',  NULL, '140px', NULL),
+        ('actions', 'Edit',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '140px', NULL),
+        ('actions', 'Delete', 'button', 'deleteSubProcess', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, '140px', NULL),           
+        ('actions', 'Delete', 'button', 'deleteSubProcess','danger', 'active', CAST(0 AS int), 'pi pi-trash', NULL, NULL, NULL),
         ('active', 'Style', 'badge', 'active', NULL, NULL, NULL, NULL, 'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
 

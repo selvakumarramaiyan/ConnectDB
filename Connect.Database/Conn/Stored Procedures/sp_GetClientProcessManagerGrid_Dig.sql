@@ -151,7 +151,9 @@ BEGIN
     SELECT *
     FROM (VALUES
         ('actions', 'Actions',   'button', 'editProcessManager',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
-        ('actions', 'Delete', 'button', 'deleteProcessManager', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, NULL, NULL)
+        ('actions', 'Delete', 'button', 'deleteProcessManager', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, NULL, NULL),
+        ('active', 'Style', 'badge', 'active', NULL, 'active', 'false', NULL, 'background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;', NULL, NULL),
+        ('active', 'Style', 'badge', 'active', NULL, 'active', 'true', NULL, 'background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
 
     -- 6. Result 5: Grid filters

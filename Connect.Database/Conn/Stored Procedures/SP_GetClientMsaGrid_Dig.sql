@@ -164,36 +164,22 @@ BEGIN
     )
     ORDER BY DisplayOrder;
 
-    -- Result Set 4: Grid actions and formatting
-    SELECT
-        FieldName,
-        Label,
-        Type,
-        Method,
-        Variant,
-        HideWhenField,
-        HideWhenEquals,
-        Icon,
-        CssClass,
-        Width,
-        DateFormat
-    FROM
-    (
-        VALUES
+      -- Grid Actions and Formatting
+    SELECT *
+    FROM (VALUES
 
-        -- View document
-        (1, 'actions', 'Actions', 'button', 'viewMSA',
-         NULL, NULL, CAST(NULL AS BIT), 'pi pi-eye',
+        -- View MSA document
+        ('actions', 'Actions', 'button', 'viewMSA',
+         NULL, NULL, NULL, 'pi pi-eye',
          'text-center', '120px', NULL),
 
-        -- Delete document
-        (2, 'actions', 'Actions', 'button', 'deleteMSA',
-         'danger', NULL, NULL, 'pi pi-trash',
+        -- Delete MSA document (Admin only)
+        ('actions', 'Delete', 'button', 'deleteMSA',
+         'danger', 'AllowedRole', '500', 'pi pi-trash',
          'text-center', '120px', NULL)
 
     ) A
     (
-        DisplayOrder,
         FieldName,
         Label,
         Type,
@@ -205,8 +191,7 @@ BEGIN
         CssClass,
         Width,
         DateFormat
-    )
-    ORDER BY DisplayOrder;
+    );
 
     -- Result Set 5: Grid filters
     -- Existing MSA screen has no additional filter controls.

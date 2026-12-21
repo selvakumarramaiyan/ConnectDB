@@ -2,7 +2,7 @@
 /*
     Created By   : Pragadeesh
     Created Date : 2026-12-03
-    Modified Date: 2026-12-07
+    Modified Date: 2026-12-21
 
     Procedure    : Conn.sp_Get_Production_Grid_Dig
 
@@ -35,9 +35,15 @@
     @ToDate = '2026-09-10',
     @Page = 1,
     @PageSize = 50;
+
+    -- Search: both dates required
+    EXEC Conn.sp_Get_Production_Grid_Dig
+        @ClientId = 75, @ActorUserId = 626, @RoleId = '501',
+        @FromDate = '2026-12-01', @ToDate = '2026-12-21',
+        @IsSearch = 1;
 */
 
-CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+CREATE    PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
@@ -57,7 +63,8 @@ CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
     @QcDate DATE = NULL,
     @QcProcessedBy VARCHAR(50) = NULL,
     @Bdm NVARCHAR(300) = NULL,
-    @AgencyId INT = NULL
+    @AgencyId INT = NULL,
+    @IsSearch BIT = 0
 )
 AS
 BEGIN
@@ -76,6 +83,11 @@ BEGIN
 
     IF @FromDate IS NOT NULL AND @ToDate IS NOT NULL AND @FromDate > @ToDate
         THROW 50004, 'From Date cannot be greater than To Date.', 1;
+
+    -- Additional validation: require both dates only for Search requests.
+    -- Initial load (@IsSearch = 0) retains all existing default-date logic.
+    IF @IsSearch = 1 AND (@FromDate IS NULL OR @ToDate IS NULL)
+        THROW 50005, 'From Date and To Date are required for search.', 1;
 
     -- Initial page load: Current date
     -- STEP 1: Handle From Date and To Date
@@ -553,7 +565,7 @@ BEGIN
     FROM
     (
         VALUES
-        (1, 0, 'productionId', 'Reference ID', 'number', '115px', NULL),
+        (1, 0, 'productionId', 'Reference ID', 'text', '115px', NULL),
         (2, 0, 'receivedDate', 'Received Date', 'date', '130px', 'dd/MM/yyyy'),
         (3, 0, 'processedDate', 'Processed Date', 'date', '130px', 'dd/MM/yyyy'),
 
@@ -671,10 +683,10 @@ BEGIN
             NULL, NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @ReferenceId)),
 
         (3, 0, 'fromDate', 'From Processed Date', 'date',
-            'yyyy-MM-dd', NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @FromDate, 23)),
+            'yyyy-MM-dd', NULL, CAST(1 AS BIT), CONVERT(NVARCHAR(300), @FromDate, 23)),
 
         (4, 0, 'toDate', 'To Processed Date', 'date',
-            'yyyy-MM-dd', NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @ToDate, 23)),
+            'yyyy-MM-dd', NULL, CAST(1 AS BIT), CONVERT(NVARCHAR(300), @ToDate, 23)),
 
         -- Common Production filters
         (5, -1, 'process', 'Process', 'dropdown',

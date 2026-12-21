@@ -49,7 +49,7 @@ Modification   : View to Actions on grid
 ===============================================================================
 */
 
-CREATE PROCEDURE [Conn].[sp_GetClientActivityGrid_Dig]
+CREATE   PROCEDURE [Conn].[sp_GetClientActivityGrid_Dig]
 (
     @ClientId INT,
     @ProcessId INT = NULL,
@@ -173,8 +173,10 @@ BEGIN
     -- 5. Result 4: Grid actions
     SELECT *
     FROM (VALUES
-        ('actions', 'Actions',   'button', 'editActivity',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
-        ('actions', 'Delete', 'button', 'deleteActivity', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, NULL, NULL),
+        ('actions', 'Actions', 'button', 'viewActivity',   NULL,NULL, NULL, 'pi pi-eye', NULL, NULL, NULL),
+        ('actions', 'Edit',   'button', 'editActivity',   NULL,'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
+        ('actions', 'Delete', 'button', 'deleteActivity', 'danger','AllowedRole', '500', 'pi pi-trash',  NULL, NULL, NULL),
+        ('actions', 'Delete', 'button', 'deleteActivity','danger', 'active', CAST(0 AS int), 'pi pi-trash', NULL, NULL, NULL),
         ('active', 'Style', 'badge', 'active', NULL, NULL, NULL, NULL, 'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);
 

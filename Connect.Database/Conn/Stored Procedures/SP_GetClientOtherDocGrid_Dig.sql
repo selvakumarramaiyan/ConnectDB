@@ -3,7 +3,7 @@
     Modified Date  : 2026-12-16
     Modification    : Modified page validation logic to ensure @Page is at least 1 and @PageSize is between 1 and 200.
     */
-CREATE PROCEDURE [Conn].[SP_GetClientOtherDocGrid_Dig]
+CREATE   PROCEDURE [Conn].[SP_GetClientOtherDocGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -162,9 +162,9 @@ BEGIN
             'View',
             'button',
             'viewOtherDocument',
-            'default',
-            CAST(NULL AS NVARCHAR(50)),
-            CAST(NULL AS BIT),
+            Null,
+            Null,
+            Null,
             'pi pi-eye',
             'text-center',
             '120px',
@@ -176,8 +176,7 @@ BEGIN
             'button',
             'deleteOtherDocument',
             'danger',
-            NULL,
-            NULL,
+            'AllowedRole', '500',
             'pi pi-trash',
             'text-center',
             '120px',

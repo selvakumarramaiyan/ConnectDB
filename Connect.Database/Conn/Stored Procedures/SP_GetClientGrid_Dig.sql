@@ -113,7 +113,7 @@ BEGIN
  -- Grid Actions
     SELECT *
     FROM (VALUES
-        ('actions', 'Actions',       'link',   'viewClient',       NULL,     NULL, NULL, 'pi pi-eye',    NULL, NULL, NULL),
+        ('actions', 'Actions',       'button',   'viewClient',       NULL,     NULL, NULL, 'pi pi-eye',    NULL, NULL, NULL),
         ('actions',    'Edit',       'button', 'editClient',       NULL,     NULL, NULL, 'pi pi-pencil', NULL, NULL, NULL),
         ('actions',    'Deactivate', 'button', 'deactivateClient', 'danger', 'active', CAST(0 AS BIT), 'pi pi-trash', NULL, NULL, NULL)
     ) A
