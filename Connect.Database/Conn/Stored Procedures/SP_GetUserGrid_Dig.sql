@@ -36,7 +36,7 @@ Created Date   : 2026-12-16
 ===============================================================================
 */
 
-ALTER PROCEDURE [Conn].[SP_GetUserGrid_Dig]
+CREATE PROCEDURE [Conn].[SP_GetUserGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
