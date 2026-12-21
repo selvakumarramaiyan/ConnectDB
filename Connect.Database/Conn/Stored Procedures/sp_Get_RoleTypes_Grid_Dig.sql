@@ -16,13 +16,13 @@
     Created By     : Jabeena J
     Created Date   : 2026-12-03
 
-    Modified By    : 
-    Modified Date  : 
-    Changes Made   : 
+    Modified By    : Sathish Kumar
+    Modified Date  : 2026-12-17
+    Changes Made   : View to Actions on grid
     ===============================================================================
 */
 
-CREATE   PROCEDURE [Conn].[sp_Get_RoleTypes_Grid_Dig]
+CREATE OR ALTER PROCEDURE [Conn].[sp_Get_RoleTypes_Grid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
@@ -176,7 +176,7 @@ BEGIN
     FROM
     (
         VALUES
-            ('actions', 'View', 'link', 'viewRole', NULL, NULL, NULL, 'pi pi-eye', NULL),
+            ('actions', 'Actions', 'link', 'viewRole', NULL, NULL, NULL, 'pi pi-eye', NULL),
             ('actions', 'Edit', 'button', 'editRole', NULL, NULL, NULL, 'pi pi-pencil', NULL),
             ('actions', 'Deactivate', 'button', 'deactivateRole', 'danger', 'active', CAST(0 AS INT), 'pi pi-trash', NULL),
             ('active', 'Style', 'badge', 'active', 'success', 'active', CAST(0 AS BIT), CAST(NULL AS NVARCHAR(100)),

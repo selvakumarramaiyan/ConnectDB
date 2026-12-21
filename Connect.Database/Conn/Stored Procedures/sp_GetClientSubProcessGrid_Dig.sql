@@ -37,10 +37,14 @@ EXEC [Conn].[sp_GetClientSubProcessGrid_Dig]
 
 Created By     : Karthikeyan
 Created Date   : 2026-12-14
+
+Modified By    : Sathish Kumar
+Modified Date  : 2026-12-17
+Modification   : View to Actions on grid
 ===============================================================================
 */
 
-CREATE   PROCEDURE [Conn].[sp_GetClientSubProcessGrid_Dig]
+ALTER PROCEDURE [Conn].[sp_GetClientSubProcessGrid_Dig]
 (
     @ClientId INT,
     @ParentId INT = NULL,
@@ -66,7 +70,7 @@ BEGIN
     SET @SortDirection = CASE WHEN UPPER(@SortDirection) = 'DESC' THEN 'DESC' ELSE 'ASC' END;
 
     -- 3. Validate sorting columns (aliases used in the temp table)
-    IF @SortBy NOT IN ('CompiledId','ClientName','Process','SubProcess','Active','EffDate')
+    IF @SortBy NOT IN ('CompiledId','ClientName','Process','SubProcess','Active','EffDate','SubprocessCreatedByName')
         SET @SortBy = 'SubProcess';
 
     DECLARE @OrderBy NVARCHAR(200) = QUOTENAME(@SortBy) + ' ' + @SortDirection
@@ -83,6 +87,14 @@ BEGIN
             s.Active                   AS Active,
             s.Eff_Date                 AS EffDate,
             s.Subprocess_Createdby     AS SubprocessCreatedBy,
+            COALESCE(
+                NULLIF(LTRIM(RTRIM(CONCAT(
+                LTRIM(RTRIM(u.First_Name)),
+                '' '',
+                LTRIM(RTRIM(u.Last_Name))
+                ))), ''''),
+                CONVERT(NVARCHAR(20), s.Subprocess_Createdby)
+                ) AS SubprocessCreatedByName,
             s.Subprocess_Createddate   AS SubprocessCreatedDate,
             s.Subprocess_Updatedby     AS SubprocessUpdatedBy,
             s.Subprocess_Updateddate   AS SubprocessUpdatedDate
@@ -90,6 +102,8 @@ BEGIN
         FROM [Conn].[TBL_CLIENT_COMPILED] s
         LEFT JOIN [Conn].[TBL_CLIENT_DETAILS_LIST] cl
                ON cl.ClientId = s.ClientID
+        LEFT JOIN [Conn].[TBL_USERS_MASTERS] u
+               ON u.User_ID = s.Subprocess_Createdby
         OUTER APPLY (
             SELECT TOP 1 x.Process
             FROM [Conn].[TBL_CLIENT_COMPILED] x
@@ -131,7 +145,7 @@ BEGIN
         ('process',    'Process',     'text',   1, 'Process'),
         ('subProcess', 'Sub Process', 'text',   1, 'SubProcess'),       
         ('effDate',    'Eff. Date',   'date',   1, 'EffDate'),
-         ('SubprocessCreatedBy',    'Created By',   'text',   1, 'SubprocessCreatedBy'),
+         ('subprocessCreatedByName', 'Created By', 'text', 1, 'SubprocessCreatedByName'),
          ('SubprocessCreatedDate',    'Created Date',   'date',   1, 'SubprocessCreatedDate'),
         ('active',     'Active',      'number', 1, 'Active')
     ) C(Field, Header, Type, Sortable, SortKey);
@@ -139,7 +153,7 @@ BEGIN
     -- 5. Result 4: Grid actions
     SELECT *
     FROM (VALUES
-        ('actions', 'Edit',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '80px', NULL),
+        ('actions', 'Actions',   'button', 'editSubProcess',   NULL,     'AllowedRole', '500', 'pi pi-pencil', NULL, '80px', NULL),
         ('actions', 'Delete', 'button', 'deleteSubProcess', 'danger', 'AllowedRole', '500', 'pi pi-trash',  NULL, '80px', NULL),
         ('active', 'Style', 'badge', 'active', NULL, NULL, NULL, NULL, 'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"', NULL, NULL)
     ) A (FieldName, Label, Type, Method, Variant, HideWhenField, HideWhenEquals, Icon, CssClass, Width, DateFormat);

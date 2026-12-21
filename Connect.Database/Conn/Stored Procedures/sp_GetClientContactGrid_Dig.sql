@@ -34,10 +34,14 @@ GO
 
 Created By     : Karthikeyan
 Created Date   : 2026-12-14
+
+Modified By    : Sathish Kumar
+Modified Date  : 2026-12-17
+Modification   : View to Actions on grid
 ===============================================================================
 */
 
-CREATE PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
+CREATE OR ALTER PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -167,12 +171,9 @@ BEGIN
     SELECT *
     FROM (VALUES
 
-        -- View: All roles
-        ('actions', 'View', 'link', 'viewContact',
-            NULL, NULL, NULL, 'pi pi-eye', NULL, NULL, NULL),
 
         -- Edit: Admin only
-        ('actions', 'Edit', 'button', 'editContact',
+        ('actions', 'Actions', 'button', 'editContact',
             NULL, 'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
 
         -- Delete: Admin only

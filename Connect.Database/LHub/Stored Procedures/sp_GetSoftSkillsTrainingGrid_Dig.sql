@@ -39,11 +39,11 @@
         @PageSize = 10;
 
     Modified By    : Sathish Kumar
-    Modified Date  : 2026-12-16
+    Modified Date  : 2026-12-17
     Modification    : Modified page validation logic to ensure @Page is at least 1 and @PageSize is between 1 and 200.
 */
 
-CREATE PROCEDURE LHub.sp_GetSoftSkillsTrainingGrid_Dig
+CREATE OR ALTER PROCEDURE LHub.sp_GetSoftSkillsTrainingGrid_Dig
 (
     @GridType NVARCHAR(20),
     @Page INT = 1,
@@ -186,7 +186,7 @@ BEGIN
         FROM (VALUES
             ('vId', 'ID', 'number', 1, 'VId'),
             ('training', 'Process Name', 'text', 1, 'Training'),
-            ('active', 'Active', 'boolean', 1, 'Active')
+            ('active', 'Active', 'number', 1, 'Active')
         ) C(Field, Header, Type, Sortable, SortKey);
     END
     ELSE IF @GridType = N'MODULE'
@@ -196,7 +196,7 @@ BEGIN
             ('vId', 'ID', 'number', 1, 'VId'),
             ('processName', 'Process', 'text', 1, 'ProcessName'),
             ('training', 'Module Name', 'text', 1, 'Training'),
-            ('active', 'Active', 'boolean', 1, 'Active')
+            ('active', 'Active', 'number', 1, 'Active')
         ) C(Field, Header, Type, Sortable, SortKey);
     END
     ELSE
@@ -207,7 +207,7 @@ BEGIN
             ('processName', 'Process', 'text', 1, 'ProcessName'),
             ('training', 'SubProcess Name', 'text', 1, 'Training'),
             ('moduleName', 'Module', 'text', 1, 'ModuleName'),
-            ('active', 'Active', 'boolean', 1, 'Active')
+            ('active', 'Active', 'number', 1, 'Active')
         ) C(Field, Header, Type, Sortable, SortKey);
     END;
 
@@ -215,7 +215,7 @@ BEGIN
     SELECT *
     FROM (VALUES
         (
-            'actions', 'Edit', 'button', 'editRecord',
+            'actions', 'Actions', 'button', 'editRecord',
             CAST(NULL AS NVARCHAR(30)),
             CAST(NULL AS NVARCHAR(50)),
             CAST(NULL AS NVARCHAR(50)),
@@ -228,6 +228,12 @@ BEGIN
             'actions', 'Delete', 'button', 'deleteRecord',
             'danger', NULL, NULL, 'pi pi-trash',
             NULL, NULL, NULL
+        ),
+        (
+            'active', 'Style', 'badge', 'active',
+            NULL, NULL, NULL, NULL,
+            'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"',
+            NULL, NULL
         )
     ) A
     (

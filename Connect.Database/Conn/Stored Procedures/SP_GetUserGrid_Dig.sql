@@ -36,7 +36,7 @@ Created Date   : 2026-12-16
 ===============================================================================
 */
 
-CREATE PROCEDURE [Conn].[SP_GetUserGrid_Dig]
+ALTER PROCEDURE [Conn].[SP_GetUserGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,
@@ -219,10 +219,8 @@ FROM (VALUES
     ('actions', 'Actions',        'link',   'viewUser',       NULL,     NULL, NULL, 'pi pi-eye',    NULL, NULL, NULL),
     ('actions',    'Edit',        'button', 'editUser',       NULL,     NULL, NULL, 'pi pi-pencil', NULL, NULL, NULL),
     ('actions',    'Deactivate',  'button', 'deactivateUser', 'danger', 'active', CAST(0 AS BIT), 'pi pi-trash', NULL, NULL, NULL),
-            ('active', 'Style', 'badge', 'errorCategory',
-                'warning', NULL, NULL, NULL,
-                'background-color: #fef9c3 !important; color: #854d0e !important; padding: 4px 8px !important; border-radius: 6px !important;',
-                Null, NULL)
+    ('active', 'Style', 'badge', 'active', NULL, 'active', CAST(0 AS BIT), NULL, 'background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;', NULL, NULL),
+    ('active', 'Style', 'badge', 'active', NULL, 'active', CAST(1 AS BIT), NULL, 'background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;', NULL, NULL)       
 ) A
 (
     FieldName,
