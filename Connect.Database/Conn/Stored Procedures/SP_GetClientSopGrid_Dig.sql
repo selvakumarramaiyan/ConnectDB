@@ -1,5 +1,4 @@
-﻿
-CREATE PROCEDURE [Conn].[SP_GetClientSopGrid_Dig]
+﻿CREATE PROCEDURE [Conn].[SP_GetClientSopGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -51,6 +50,7 @@ BEGIN
         'ActivityId',
         'ActivityName',
         'SopName',
+        'Description',
         'CreatedByName',
         'CreatedDate'
     )
@@ -84,6 +84,7 @@ BEGIN
         S.ActivityId AS ActivityId,
         S.ActivityName AS ActivityName,
         S.SOPName AS SopName,
+        S.Description AS Description,
         S.CreatedByID AS CreatedById,
         S.CreatedByName AS CreatedByName,
         S.CreatedDate AS CreatedDate,
@@ -109,6 +110,7 @@ BEGIN
         OR S.SubProcess LIKE ''%'' + @Search + ''%''
         OR S.ActivityName LIKE ''%'' + @Search + ''%''
         OR S.SOPName LIKE ''%'' + @Search + ''%''
+        OR S.Description LIKE ''%'' + @Search + ''%''
         OR S.CreatedByName LIKE ''%'' + @Search + ''%''
         OR CONVERT(NVARCHAR(19), S.CreatedDate, 120)
             LIKE ''%'' + @Search + ''%''
@@ -155,13 +157,14 @@ BEGIN
     FROM
     (
         VALUES
-        ('clientName', 'Client', 'text', 1, 'ClientName'),
-        ('processName', 'Process', 'text', 1, 'ProcessName'),
-        ('subProcessName', 'Subprocess', 'text', 1, 'SubProcessName'),
-        ('activityName', 'Activity', 'text', 1, 'ActivityName'),
-        ('sopName', 'SOP Name', 'text', 1, 'SopName'),
-        ('createdByName', 'Uploaded By', 'text', 1, 'CreatedByName'),
-        ('createdDate', 'Uploaded Date', 'date', 1, 'CreatedDate')
+        ('clientName',      'Client',        'text', 1, 'ClientName'),
+        ('processName',     'Process',       'text', 1, 'ProcessName'),
+        ('subProcessName',  'Subprocess',    'text', 1, 'SubProcessName'),
+        ('activityName',    'Activity',      'text', 1, 'ActivityName'),
+        ('sopName',         'SOP Name',      'text', 1, 'SopName'),
+        ('description',     'Description',   'text', 1, 'Description'),
+        ('createdByName',   'Uploaded By',   'text', 1, 'CreatedByName'),
+        ('createdDate',     'Uploaded Date', 'date', 1, 'CreatedDate')
     )
     C(Field, Header, Type, Sortable, SortKey);
 

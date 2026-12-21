@@ -18,6 +18,7 @@
     [UpdatedByName] NVARCHAR (500) NULL,
     [TermDate]      DATETIME2 (0)  NULL,
     [Active]        INT            NULL,
+    [Description]   NVARCHAR(1000) NULL,
     CONSTRAINT [PK__TBL_SOP___CA19595099DD5668_NEW] PRIMARY KEY CLUSTERED ([SOPID] ASC)
 );
 
