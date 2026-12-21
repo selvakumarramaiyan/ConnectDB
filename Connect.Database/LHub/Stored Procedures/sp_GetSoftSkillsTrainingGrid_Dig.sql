@@ -43,7 +43,7 @@
     Modification    : Modified page validation logic to ensure @Page is at least 1 and @PageSize is between 1 and 200.
 */
 
-CREATE OR ALTER PROCEDURE LHub.sp_GetSoftSkillsTrainingGrid_Dig
+CREATE PROCEDURE LHub.sp_GetSoftSkillsTrainingGrid_Dig
 (
     @GridType NVARCHAR(20),
     @Page INT = 1,

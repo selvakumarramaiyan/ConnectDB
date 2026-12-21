@@ -22,7 +22,7 @@
     ===============================================================================
 */
 
-CREATE OR ALTER PROCEDURE [Conn].[sp_Get_RoleTypes_Grid_Dig]
+CREATE PROCEDURE [Conn].[sp_Get_RoleTypes_Grid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,

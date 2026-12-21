@@ -48,7 +48,7 @@ Modification  : View to Actions
 ===============================================================================
 */
 
-CREATE OR ALTER PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
+CREATE PROCEDURE [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
 (
     @Page INT = 1,
     @PageSize INT = 10,

@@ -44,7 +44,7 @@ Modification   : View to Actions on grid
 ===============================================================================
 */
 
-ALTER PROCEDURE [Conn].[sp_GetClientSubProcessGrid_Dig]
+CREATE PROCEDURE [Conn].[sp_GetClientSubProcessGrid_Dig]
 (
     @ClientId INT,
     @ParentId INT = NULL,

@@ -41,7 +41,7 @@ Modified Reason: Edited Created by which was showing UserId to User Name
 ===============================================================================
 */
 
-ALTER PROCEDURE [Conn].[sp_GetClientProcessGrid_Dig]
+CREATE PROCEDURE [Conn].[sp_GetClientProcessGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,

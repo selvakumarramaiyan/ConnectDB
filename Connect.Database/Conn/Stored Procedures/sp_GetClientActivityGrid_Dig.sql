@@ -49,7 +49,7 @@ Modification   : View to Actions on grid
 ===============================================================================
 */
 
-CREATE OR ALTER PROCEDURE [Conn].[sp_GetClientActivityGrid_Dig]
+CREATE PROCEDURE [Conn].[sp_GetClientActivityGrid_Dig]
 (
     @ClientId INT,
     @ProcessId INT = NULL,
