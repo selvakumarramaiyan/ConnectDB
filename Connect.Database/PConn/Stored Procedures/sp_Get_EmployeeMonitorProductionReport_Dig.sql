@@ -49,7 +49,28 @@ Notes          : @ReportType = 'Summary' returns employee-wise
                  Verify the legacy table schemas and client
                  assignment mapping before deployment.
 
--- Test execution scripts are provided after the procedure body.
+        --Summary Report
+        EXEC [PConn].[sp_Get_EmployeeMonitorProductionReport_Dig]
+            @ReportType = 'Summary',
+            @LoggedInUserId = 645,
+            @RoleId = '500',
+            @Month = 9,
+            @Year = 2026,
+            @ProcessorId = 645,
+            @Page = 1,
+            @PageSize = 50;
+
+        --Detail Report
+            EXEC [PConn].[sp_Get_EmployeeMonitorProductionReport_Dig]
+            @ReportType = 'Detail',
+            @LoggedInUserId = 645,
+            @RoleId = '500',
+            @EmployeeUserId = 645,
+            @Month = 9,
+            @Year = 2026,
+            @ProcessorId = 645,
+            @Page = 1,
+            @PageSize = 50;
 ===============================================================================
 */
 
