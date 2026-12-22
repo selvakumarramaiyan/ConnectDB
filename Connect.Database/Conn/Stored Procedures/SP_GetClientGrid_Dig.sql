@@ -1,4 +1,46 @@
-﻿
+﻿/*
+===============================================================================
+Procedure Name : [Conn].[SP_GetClientGrid_Dig]
+
+Description    : Retrieves client records for the Client Global Grid.
+                 Supports pagination, searching, dynamic sorting, and
+                 active status filtering.
+
+                 Returns the following result sets:
+                 1. Client grid data with Created By (FullName).
+                 2. Total filtered client count.
+                 3. Grid column metadata.
+                 4. Grid action configuration (View, Edit, Deactivate).
+                 5. Grid filter configuration (Active Only).
+
+Table Used     :
+                 - [Conn].[TBL_CLIENT_DETAILS_LIST]
+                 - [Conn].[TBL_USERS_MASTERS]
+
+Parameters     :
+                 @Page           - Current page number (default: 1).
+                 @PageSize       - Records per page (default: 10, max: 100).
+                 @Search         - Search keyword across client fields.
+                 @SortBy         - Column used for sorting (default: ClientName).
+                 @SortDirection  - Sort direction (ASC/DESC).
+                 @Active         - Active status filter (default: 1).
+
+Sample
+Execution     :
+                 EXEC [Conn].[SP_GetClientGrid_Dig]
+                     @Page = 1,
+                     @PageSize = 10,
+                     @Search = NULL,
+                     @SortBy = 'ClientName',
+                     @SortDirection = 'ASC',
+                     @Active = 1;
+
+Created By     :Karthikeyan
+Created Date   : 22-Dec-2026
+
+===============================================================================
+*/
+
 CREATE PROCEDURE [Conn].[SP_GetClientGrid_Dig]
 (
     @Page INT = 1,

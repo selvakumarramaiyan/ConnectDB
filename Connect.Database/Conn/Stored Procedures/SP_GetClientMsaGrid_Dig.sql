@@ -1,4 +1,61 @@
-﻿CREATE PROCEDURE [Conn].[SP_GetClientMsaGrid_Dig]
+﻿/*
+===============================================================================
+Procedure Name : [Conn].[SP_GetClientMsaGrid_Dig]
+
+Description    : Retrieves MSA (Master Service Agreement) records for a
+                 specific client in the Client MSA Global Grid.
+
+                 Supports pagination, searching, dynamic sorting, and
+                 inclusion of inactive MSA records.
+
+                 Returns the following result sets:
+                 1. Paginated MSA records.
+                 2. Total count of filtered MSA records.
+                 3. Grid column metadata.
+                 4. Grid action configuration (View, Delete).
+                 5. Grid filter configuration (currently no additional filters).
+
+Table Used     :
+                 - [Conn].[TBL_MSA]
+
+Parameters     :
+                 @ClientId        - Client ID used to retrieve MSA records.
+                 @Page            - Current page number (default: 1).
+                 @PageSize        - Records per page (default: 10, max: 200).
+                 @Search          - Search keyword for Client, MSA,
+                                    Created By, and Created Date.
+                 @SortBy          - Column used for sorting (default: CreatedDate).
+                 @SortDirection   - Sort direction (ASC/DESC, default: DESC).
+                 @IncludeInactive - Includes inactive records when set to 1
+                                    (default: 0).
+
+Validations    :
+                 - Validates Client ID.
+                 - Normalizes pagination parameters.
+                 - Validates sorting columns and direction.
+                 - Handles NULL and empty search values.
+
+Grid Actions   :
+                 - View MSA document.
+                 - Delete MSA document (Admin role: 500 only).
+
+Sample
+Execution      :
+                 EXEC [Conn].[SP_GetClientMsaGrid_Dig]
+                     @ClientId = 1,
+                     @Page = 1,
+                     @PageSize = 10,
+                     @Search = NULL,
+                     @SortBy = 'CreatedDate',
+                     @SortDirection = 'DESC',
+                     @IncludeInactive = 0;
+
+Created By     : Development Team
+Created Date   : 22-Dec-2026
+
+===============================================================================
+*/
+CREATE PROCEDURE [Conn].[SP_GetClientMsaGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
