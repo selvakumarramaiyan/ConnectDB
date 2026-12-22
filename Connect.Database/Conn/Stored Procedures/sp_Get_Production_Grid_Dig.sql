@@ -2,7 +2,7 @@
 /*
     Created By   : Pragadeesh
     Created Date : 2026-12-03
-    Modified Date: 2026-12-07
+    Modified Date: 2026-12-21
 
     Procedure    : Conn.sp_Get_Production_Grid_Dig
 
@@ -35,9 +35,15 @@
     @ToDate = '2026-09-10',
     @Page = 1,
     @PageSize = 50;
+
+    -- Search: both dates required
+    EXEC Conn.sp_Get_Production_Grid_Dig
+        @ClientId = 75, @ActorUserId = 626, @RoleId = '501',
+        @FromDate = '2026-12-01', @ToDate = '2026-12-21',
+        @IsSearch = 1;
 */
 
-CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+CREATE PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
@@ -57,7 +63,8 @@ CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
     @QcDate DATE = NULL,
     @QcProcessedBy VARCHAR(50) = NULL,
     @Bdm NVARCHAR(300) = NULL,
-    @AgencyId INT = NULL
+    @AgencyId INT = NULL,
+    @IsSearch BIT = 0
 )
 AS
 BEGIN
@@ -70,12 +77,14 @@ BEGIN
     IF @ActorUserId IS NULL OR @ActorUserId <= 0
         THROW 50002, 'Invalid User ID.', 1;
 
-    IF @Page IS NULL OR @Page < 1
-        OR @PageSize IS NULL OR @PageSize NOT BETWEEN 1 AND 100
-        THROW 50003, 'Invalid pagination parameters.', 1;
 
     IF @FromDate IS NOT NULL AND @ToDate IS NOT NULL AND @FromDate > @ToDate
         THROW 50004, 'From Date cannot be greater than To Date.', 1;
+
+    -- Additional validation: require both dates only for Search requests.
+    -- Initial load (@IsSearch = 0) retains all existing default-date logic.
+    IF @IsSearch = 1 AND (@FromDate IS NULL OR @ToDate IS NULL)
+        THROW 50005, 'From Date and To Date are required for search.', 1;
 
     -- Initial page load: Current date
     -- STEP 1: Handle From Date and To Date
@@ -96,6 +105,18 @@ BEGIN
         -- Only To Date provided: Use same date for From Date
         SET @FromDate = @ToDate;
     END;
+
+    -- Pagination validation
+    SET @Page = CASE
+                    WHEN ISNULL(@Page, 0) < 1 THEN 1
+                    ELSE @Page
+                END;
+
+    SET @PageSize = CASE
+                        WHEN ISNULL(@PageSize, 0) < 1 THEN 50
+                        WHEN @PageSize > 200 THEN 200
+                        ELSE @PageSize
+                    END;
 
     DECLARE @CurrentUser VARCHAR(50) = CONVERT(VARCHAR(50), @ActorUserId);
     DECLARE @Offset BIGINT = (CONVERT(BIGINT, @Page) - 1) * @PageSize;
@@ -119,17 +140,16 @@ BEGIN
     BEGIN
         INSERT INTO @AssignedProcesses (CompiledID)
         SELECT DISTINCT CC.CompiledID
-        FROM Conn.TBL_USER_PROCESS_ASSIGN UPA
-        CROSS APPLY STRING_SPLIT(UPA.ProcessAssigned, ',') S
+        FROM Conn.tbl_ClientProcessManager_Dig CPM
         INNER JOIN Conn.TBL_CLIENT_COMPILED CC
-            ON CC.CompiledID = TRY_CONVERT(INT, LTRIM(RTRIM(S.value)))
+            ON CC.CompiledID = CPM.ProcessId
             AND CC.ClientID = @ClientId
             AND CC.ParentID IS NULL
             AND CC.PSID IS NOT NULL
             AND (CC.Active = 1 OR CC.Active IS NULL)
-        WHERE UPA.ClientID = @ClientId
-          AND UPA.UserID = @CurrentUser
-          AND UPA.Active = 1;
+        WHERE CPM.ClientId = @ClientId
+          AND CPM.UserId = @ActorUserId
+          AND CPM.Active = 1;
     END;
 
     -- STEP 2A: Reporting hierarchy for Manager and Team Lead
@@ -553,7 +573,7 @@ BEGIN
     FROM
     (
         VALUES
-        (1, 0, 'productionId', 'Reference ID', 'number', '115px', NULL),
+        (1, 0, 'productionId', 'Reference ID', 'text', '115px', NULL),
         (2, 0, 'receivedDate', 'Received Date', 'date', '130px', 'dd/MM/yyyy'),
         (3, 0, 'processedDate', 'Processed Date', 'date', '130px', 'dd/MM/yyyy'),
 
@@ -614,27 +634,39 @@ BEGIN
 
             -- Edit
             ('actions', 'Actions', 'button', 'editProduction',
-                'default', 'canEdit', CAST(0 AS BIT), 'pi pi-pencil',
+                'default', 'AllowedRole', '500', 'pi pi-pencil',
+                'text-center', NULL, NULL),
+            ('actions', 'Actions', 'button', 'editProduction',
+                'default', 'AllowedRole', '505', 'pi pi-pencil',
+                'text-center', NULL, NULL),
+            ('actions', 'Actions', 'button', 'editProduction',
+                'default', 'AllowedRole', '504', 'pi pi-pencil',
                 'text-center', NULL, NULL),
 
             -- Delete
-            ('actions', 'Actions', 'button', 'deleteProduction',
-                'danger', 'canDelete', CAST(0 AS BIT), 'pi pi-trash',
+            ('actions', 'Delete', 'button', 'deleteProduction',
+                'danger', 'AllowedRole', '500', 'pi pi-trash',
+                'text-center', NULL, NULL),
+            ('actions', 'Delete', 'button', 'deleteProduction',
+                'danger', 'AllowedRole', '505', 'pi pi-trash',
                 'text-center', NULL, NULL),
 
             -- Audit
             ('Audit', 'Audit', 'button', 'auditProduction',
-                'default', 'canAudit', CAST(0 AS BIT), 'pi pi-check-square',
+                'default', 'AllowedRole', '500', 'pi pi-check-square',
+                'text-center', NULL, NULL),
+            ('Audit', 'Audit', 'button', 'auditProduction',
+                'default', 'AllowedRole', '501', 'pi pi-check-square',
                 'text-center', NULL, NULL),
 
             -- Assign
             ('Assign', 'Assign', 'button', 'assignProduction',
-                'default', 'canAssign', CAST(0 AS BIT), 'pi pi-user-plus',
+                'default', NULL, NULL, 'pi pi-user-plus',
                 'text-center', NULL, NULL),
 
             -- Resume
             ('Assign', 'Resume', 'button', 'resumeProduction',
-                'default', 'canResume', CAST(0 AS BIT), 'pi pi-play',
+                'default', NULL, NULL, 'pi pi-play',
                 'text-center', NULL, NULL)
 
         ) A(
@@ -671,10 +703,10 @@ BEGIN
             NULL, NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @ReferenceId)),
 
         (3, 0, 'fromDate', 'From Processed Date', 'date',
-            'yyyy-MM-dd', NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @FromDate, 23)),
+            'yyyy-MM-dd', NULL, CAST(1 AS BIT), CONVERT(NVARCHAR(300), @FromDate, 23)),
 
         (4, 0, 'toDate', 'To Processed Date', 'date',
-            'yyyy-MM-dd', NULL, CAST(0 AS BIT), CONVERT(NVARCHAR(300), @ToDate, 23)),
+            'yyyy-MM-dd', NULL, CAST(1 AS BIT), CONVERT(NVARCHAR(300), @ToDate, 23)),
 
         -- Common Production filters
         (5, -1, 'process', 'Process', 'dropdown',
