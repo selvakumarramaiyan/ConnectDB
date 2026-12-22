@@ -49,6 +49,8 @@ Notes          : @ReportType = 'Summary' returns employee-wise
                  Verify the legacy table schemas and client
                  assignment mapping before deployment.
 
+Sample Execution
+
         --Summary Report
         EXEC [PConn].[sp_Get_EmployeeMonitorProductionReport_Dig]
             @ReportType = 'Summary',
