@@ -75,6 +75,7 @@
     <Folder Include="PConn\" />
     <Folder Include="PConn\Tables\" />
     <Folder Include="PConn\Stored Procedures\" />
+    <Folder Include="Conn\Functions\" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
