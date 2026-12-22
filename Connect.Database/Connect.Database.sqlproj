@@ -339,7 +339,7 @@
     <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
     <Build Include="Conn\Tables\TBL_Security_Protocol_Users.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetUserClientAssign_Dig.sql" />
-    <Build Include="Conn\Tables\Tbl_OtpIpWhitelist_Dig_1.sql" />
+    <Build Include="Conn\Tables\Tbl_OtpIpWhitelist_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

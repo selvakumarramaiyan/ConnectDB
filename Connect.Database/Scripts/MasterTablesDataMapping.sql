@@ -193,3 +193,30 @@ BEGIN CATCH
 
 END CATCH;
 GO
+
+INSERT INTO [Conn].[Tbl_OtpIpWhitelist_Dig]
+(
+    IpAddress,
+    Description,
+    Active
+)
+SELECT
+    S.IpAddress,
+    S.Description,
+    S.Active
+FROM
+(
+    VALUES
+        ('122.165.251.234', 'Airtel', 1),
+        ('115.240.213.106', 'Jio', 1),
+        ('14.194.80.254', 'TATA', 1),
+        ('122.15.30.194', 'Vodafone', 1)
+) AS S (IpAddress, Description, Active)
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM [Conn].[Tbl_OtpIpWhitelist_Dig] AS T
+    WHERE T.IpAddress = S.IpAddress
+);
+
+GO
