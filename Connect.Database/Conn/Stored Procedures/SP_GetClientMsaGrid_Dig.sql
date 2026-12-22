@@ -69,12 +69,6 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Client validation
-    IF @ClientId IS NULL OR @ClientId <= 0
-    BEGIN
-        THROW 50001, 'Invalid Client ID.', 1;
-    END;
-
     -- Pagination validation
     SET @Page = CASE
                     WHEN @Page IS NULL OR @Page < 1 THEN 1
@@ -262,4 +256,4 @@ BEGIN
         CAST(NULL AS NVARCHAR(50)) AS DefaultValue
     WHERE 1 = 0;
 
-END;
+END

@@ -220,3 +220,47 @@ WHERE NOT EXISTS
 );
 
 GO
+
+DECLARE @ClientIDs VARCHAR(MAX);
+
+-- Get all active client IDs
+SELECT @ClientIDs = STRING_AGG(CONVERT(VARCHAR(MAX), ClientId), ',')
+FROM [Conn].[TBL_CLIENT_DETAILS_LIST]
+WHERE ISNULL(Active, 0) = 1;
+
+-- Check if the user assignment already exists
+IF EXISTS
+(
+    SELECT 1
+    FROM [Conn].[TBL_USER_CLIENT_ASSIGN]
+    WHERE UserID = 1
+)
+BEGIN
+    -- Update existing assignment
+    UPDATE [Conn].[TBL_USER_CLIENT_ASSIGN]
+    SET
+        ClientID = @ClientIDs,
+        Active = 1
+    WHERE UserID = 1;
+END
+ELSE
+BEGIN
+    -- Insert new assignment
+    INSERT INTO [Conn].[TBL_USER_CLIENT_ASSIGN]
+    (
+        UserID,
+        ClientID,
+        Active,
+        CreatedBy,
+        Createddate
+    )
+    VALUES
+    (
+        1,
+        @ClientIDs,
+        1,
+        'System',
+        GETDATE()
+    );
+END;
+GO
