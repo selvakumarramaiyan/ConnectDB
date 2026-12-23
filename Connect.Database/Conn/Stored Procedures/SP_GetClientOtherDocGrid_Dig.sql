@@ -1,9 +1,65 @@
-﻿/*  
-    Modified By    : Sathish Kumar
-    Modified Date  : 2026-12-16
-    Modification    : Modified page validation logic to ensure @Page is at least 1 and @PageSize is between 1 and 200.
-    */
-CREATE PROCEDURE [Conn].[SP_GetClientOtherDocGrid_Dig]
+﻿/*
+===============================================================================
+Procedure Name : [Conn].[SP_GetClientOtherDocGrid_Dig]
+
+Description    : Retrieves Other Documents records for a specific client
+                 in the Client Other Documents Global Grid.
+
+                 Supports pagination, searching, dynamic sorting, and
+                 inclusion of inactive document records.
+
+                 Returns the following result sets:
+                 1. Paginated Other Documents records.
+                 2. Total count of filtered records.
+                 3. Grid column metadata.
+                 4. Grid action configuration (View, Delete).
+                 5. Grid filter configuration (currently no additional filters).
+
+Table Used     :
+                 - [Conn].[TBL_Connect_OtherDocs]
+
+Parameters     :
+                 @ClientId        - Client ID used to retrieve documents.
+                 @Page            - Current page number (default: 1).
+                 @PageSize        - Records per page (default: 10, max: 200).
+                 @Search          - Search keyword across Client, Other Docs,
+                                    Created By, and Created Date.
+                 @SortBy          - Column used for sorting (default: CreatedDate).
+                 @SortDirection   - Sort direction (ASC/DESC, default: DESC).
+                 @IncludeInactive - Includes inactive records when set to 1
+                                    (default: 0).
+
+Validations    :
+                 - Validates Client ID.
+                 - Ensures Page is at least 1.
+                 - Restricts PageSize between 1 and 200.
+                 - Validates sorting columns and direction.
+                 - Handles NULL and empty search values.
+
+Grid Actions   :
+                 - View Other Document.
+                 - Delete Other Document (Admin role: 500 only).
+
+Sample
+Execution      :
+                 EXEC [Conn].[SP_GetClientOtherDocGrid_Dig]
+                     @ClientId = 1,
+                     @Page = 1,
+                     @PageSize = 10,
+                     @Search = NULL,
+                     @SortBy = 'CreatedDate',
+                     @SortDirection = 'DESC',
+                     @IncludeInactive = 0;
+
+Modified By    : Sathish Kumar
+Modified Date  : 2026-12-16
+
+Modification   : Modified page validation logic to ensure @Page is at
+                 least 1 and @PageSize is between 1 and 200.
+
+===============================================================================
+*/
+CREATE   PROCEDURE [Conn].[SP_GetClientOtherDocGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -162,9 +218,9 @@ BEGIN
             'View',
             'button',
             'viewOtherDocument',
-            'default',
-            CAST(NULL AS NVARCHAR(50)),
-            CAST(NULL AS BIT),
+            Null,
+            Null,
+            Null,
             'pi pi-eye',
             'text-center',
             '120px',
@@ -176,8 +232,7 @@ BEGIN
             'button',
             'deleteOtherDocument',
             'danger',
-            NULL,
-            NULL,
+            'AllowedRole', '500',
             'pi pi-trash',
             'text-center',
             '120px',
