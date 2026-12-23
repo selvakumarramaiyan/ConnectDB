@@ -154,7 +154,6 @@
     <Build Include="dbo\Views\vw_SkillCheck_EmployeeHierarchy.sql" />
     <Build Include="dbo\Views\vw_SkillCheck_EmployeeClientAssignment.sql" />
     <Build Include="dbo\Views\vw_SkillCheck_Clients.sql" />
-    <Build Include="dbo\Functions\SplitString_New.sql" />
     <Build Include="dbo\Functions\SplitString.sql" />
     <Build Include="dbo\Functions\fn_CountWeekDays.sql" />
     <Build Include="dbo\Stored Procedures\usp_GetProcessorReport.sql" />
@@ -229,8 +228,6 @@
     <Build Include="dbo\Stored Procedures\SP_Get_MenuList_Skill_Check.sql" />
     <Build Include="dbo\Stored Procedures\SP_Get_Client_Lists_ByUserId.sql" />
     <Build Include="dbo\Stored Procedures\sp_FILE_ATTACH.sql" />
-    <Build Include="dbo\Stored Procedures\SP_Consolidated_Report_In_SPLI.sql" />
-    <Build Include="dbo\Stored Procedures\SP_Consolidated_Report.sql" />
     <Build Include="dbo\Stored Procedures\SP_Client_Profile_Report.sql" />
     <Build Include="dbo\Stored Procedures\sp_CheckLoginCredinitals.sql" />
     <Build Include="dbo\Stored Procedures\sp_BulkUploadProduction_Dig.sql" />
@@ -344,6 +341,7 @@
     <Build Include="Conn\Functions\SplitString_New.sql" />
     <Build Include="Conn\Stored Procedures\sp_Consolidated_Report_Dig.sql" />
     <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Consolidated_Report_In_SPLI.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
