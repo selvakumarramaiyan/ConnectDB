@@ -341,6 +341,9 @@
     <Build Include="Conn\Stored Procedures\sp_GetUserClientAssign_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetTechnicalSkillsSubmoduleGrid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetTechnicalSkillsTrainingGrid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_SaveTechnicalSkillsSubmodule_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_GetTechnicalSkillsCourseGrid_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_CreateTechnicalSkillsCourse_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
