@@ -43,7 +43,7 @@
         @IsSearch = 1;
 */
 
-CREATE PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
+CREATE   PROCEDURE [Conn].[sp_Get_Production_Grid_Dig]
 (
     @ClientId INT,
     @ActorUserId INT,
@@ -634,29 +634,17 @@ BEGIN
 
             -- Edit
             ('actions', 'Actions', 'button', 'editProduction',
-                'default', 'AllowedRole', '500', 'pi pi-pencil',
-                'text-center', NULL, NULL),
-            ('actions', 'Actions', 'button', 'editProduction',
-                'default', 'AllowedRole', '505', 'pi pi-pencil',
-                'text-center', NULL, NULL),
-            ('actions', 'Actions', 'button', 'editProduction',
-                'default', 'AllowedRole', '504', 'pi pi-pencil',
+                'default', 'AllowedRole', '500,505,504', 'pi pi-pencil',
                 'text-center', NULL, NULL),
 
             -- Delete
             ('actions', 'Delete', 'button', 'deleteProduction',
-                'danger', 'AllowedRole', '500', 'pi pi-trash',
-                'text-center', NULL, NULL),
-            ('actions', 'Delete', 'button', 'deleteProduction',
-                'danger', 'AllowedRole', '505', 'pi pi-trash',
+                'danger', 'AllowedRole', '500,505', 'pi pi-trash',
                 'text-center', NULL, NULL),
 
             -- Audit
             ('Audit', 'Audit', 'button', 'auditProduction',
-                'default', 'AllowedRole', '500', 'pi pi-check-square',
-                'text-center', NULL, NULL),
-            ('Audit', 'Audit', 'button', 'auditProduction',
-                'default', 'AllowedRole', '501', 'pi pi-check-square',
+                'default', 'AllowedRole', '500,501', 'pi pi-check-square',
                 'text-center', NULL, NULL),
 
             -- Assign
