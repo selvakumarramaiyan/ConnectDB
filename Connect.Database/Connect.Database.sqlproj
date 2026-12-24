@@ -75,6 +75,7 @@
     <Folder Include="PConn\" />
     <Folder Include="PConn\Tables\" />
     <Folder Include="PConn\Stored Procedures\" />
+    <Folder Include="Conn\Functions\" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="dbo\Tables\TBL_Zoho_Employee_Attendance.sql" />
@@ -336,14 +337,18 @@
     <Build Include="LHub\Stored Procedures\sp_GetSoftSkillsArchivesGrid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_DeleteTDSMenuHierarchy_Dig.sql" />
     <Build Include="PConn\Tables\TBL_Attendance_History.sql" />
-    <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
     <Build Include="Conn\Tables\TBL_Security_Protocol_Users.sql" />
+    <Build Include="Conn\Tables\Tbl_OtpIpWhitelist_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetUserClientAssign_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetTechnicalSkillsSubmoduleGrid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetTechnicalSkillsTrainingGrid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_SaveTechnicalSkillsSubmodule_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_GetTechnicalSkillsCourseGrid_Dig.sql" />
     <Build Include="LHub\Stored Procedures\sp_CreateTechnicalSkillsCourse_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Get_Production_Users_Dig.sql" />
+    <Build Include="Conn\Functions\SplitString_New.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Consolidated_Report_Dig.sql" />
+    <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />

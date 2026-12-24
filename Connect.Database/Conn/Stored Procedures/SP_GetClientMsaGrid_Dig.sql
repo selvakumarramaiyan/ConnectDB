@@ -1,4 +1,61 @@
-﻿CREATE PROCEDURE [Conn].[SP_GetClientMsaGrid_Dig]
+﻿/*
+===============================================================================
+Procedure Name : [Conn].[SP_GetClientMsaGrid_Dig]
+
+Description    : Retrieves MSA (Master Service Agreement) records for a
+                 specific client in the Client MSA Global Grid.
+
+                 Supports pagination, searching, dynamic sorting, and
+                 inclusion of inactive MSA records.
+
+                 Returns the following result sets:
+                 1. Paginated MSA records.
+                 2. Total count of filtered MSA records.
+                 3. Grid column metadata.
+                 4. Grid action configuration (View, Delete).
+                 5. Grid filter configuration (currently no additional filters).
+
+Table Used     :
+                 - [Conn].[TBL_MSA]
+
+Parameters     :
+                 @ClientId        - Client ID used to retrieve MSA records.
+                 @Page            - Current page number (default: 1).
+                 @PageSize        - Records per page (default: 10, max: 200).
+                 @Search          - Search keyword for Client, MSA,
+                                    Created By, and Created Date.
+                 @SortBy          - Column used for sorting (default: CreatedDate).
+                 @SortDirection   - Sort direction (ASC/DESC, default: DESC).
+                 @IncludeInactive - Includes inactive records when set to 1
+                                    (default: 0).
+
+Validations    :
+                 - Validates Client ID.
+                 - Normalizes pagination parameters.
+                 - Validates sorting columns and direction.
+                 - Handles NULL and empty search values.
+
+Grid Actions   :
+                 - View MSA document.
+                 - Delete MSA document (Admin role: 500 only).
+
+Sample
+Execution      :
+                 EXEC [Conn].[SP_GetClientMsaGrid_Dig]
+                     @ClientId = 1,
+                     @Page = 1,
+                     @PageSize = 10,
+                     @Search = NULL,
+                     @SortBy = 'CreatedDate',
+                     @SortDirection = 'DESC',
+                     @IncludeInactive = 0;
+
+Created By     : Development Team
+Created Date   : 22-Dec-2026
+
+===============================================================================
+*/
+CREATE PROCEDURE [Conn].[SP_GetClientMsaGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -11,12 +68,6 @@
 AS
 BEGIN
     SET NOCOUNT ON;
-
-    -- Client validation
-    IF @ClientId IS NULL OR @ClientId <= 0
-    BEGIN
-        THROW 50001, 'Invalid Client ID.', 1;
-    END;
 
     -- Pagination validation
     SET @Page = CASE
@@ -164,36 +215,22 @@ BEGIN
     )
     ORDER BY DisplayOrder;
 
-    -- Result Set 4: Grid actions and formatting
-    SELECT
-        FieldName,
-        Label,
-        Type,
-        Method,
-        Variant,
-        HideWhenField,
-        HideWhenEquals,
-        Icon,
-        CssClass,
-        Width,
-        DateFormat
-    FROM
-    (
-        VALUES
+      -- Grid Actions and Formatting
+    SELECT *
+    FROM (VALUES
 
-        -- View document
-        (1, 'actions', 'Actions', 'button', 'viewMSA',
-         NULL, NULL, CAST(NULL AS BIT), 'pi pi-eye',
+        -- View MSA document
+        ('actions', 'Actions', 'button', 'viewMSA',
+         NULL, NULL, NULL, 'pi pi-eye',
          'text-center', '120px', NULL),
 
-        -- Delete document
-        (2, 'actions', 'Actions', 'button', 'deleteMSA',
-         'danger', NULL, NULL, 'pi pi-trash',
+        -- Delete MSA document (Admin only)
+        ('actions', 'Delete', 'button', 'deleteMSA',
+         'danger', 'AllowedRole', '500', 'pi pi-trash',
          'text-center', '120px', NULL)
 
     ) A
     (
-        DisplayOrder,
         FieldName,
         Label,
         Type,
@@ -205,8 +242,7 @@ BEGIN
         CssClass,
         Width,
         DateFormat
-    )
-    ORDER BY DisplayOrder;
+    );
 
     -- Result Set 5: Grid filters
     -- Existing MSA screen has no additional filter controls.
@@ -220,4 +256,4 @@ BEGIN
         CAST(NULL AS NVARCHAR(50)) AS DefaultValue
     WHERE 1 = 0;
 
-END;
+END

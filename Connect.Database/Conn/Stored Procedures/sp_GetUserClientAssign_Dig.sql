@@ -5,8 +5,7 @@ Description    : Retrieves user-client assignment details along with the
                  associated client information.
 
 Purpose        :
-    1. Retrieves client assignments based on UserId, ClientId, and Active filters.
-    2. Retrieves all clients for users with Role_Id = 500.
+    1. Retrieves client assignments based on UserId, ClientId, and Active filters.   
     3. Splits the comma-separated ClientID values to retrieve client details.
     4. Returns assignment details and associated client information as
        separate result sets for Dapper QueryMultiple mapping.
@@ -26,7 +25,7 @@ Result Sets   :
     Result Set 2 : Client details mapped to each assignment.
 
 Notes          :
-    - Role_Id = 500 retrieves all clients.
+  
     - Existing table structures and response DTOs remain unchanged.
     - ClientID supports comma-separated client identifiers.
 
@@ -44,47 +43,7 @@ CREATE  PROCEDURE [Conn].[sp_GetUserClientAssign_Dig]
 )
 AS
 BEGIN
-    SET NOCOUNT ON;
-
-    DECLARE @RoleId INT = NULL;
-
-    -- Get logged-in user's role
-    IF @UserId IS NOT NULL
-    BEGIN
-        SELECT @RoleId = Role_Id
-        FROM [Conn].[TBL_USERS_MASTERS]
-        WHERE User_ID = @UserId;
-    END;
-
-    -------------------------------------------------------
-    -- SUPER ADMIN (Role_Id = 500)
-    -- Return all clients without requiring assignments
-    -------------------------------------------------------
-    IF @RoleId = 500
-    BEGIN
-        -- Result Set 1: Assignment-style response
-        SELECT
-            0 AS Id,
-            @UserId AS UserId,
-            CAST(NULL AS VARCHAR(MAX)) AS ClientId,
-            CAST(1 AS BIT) AS Active,
-            CAST(NULL AS VARCHAR(200)) AS CreatedBy,
-            CAST(NULL AS DATETIME) AS CreatedDate;
-
-        -- Result Set 2: All client details
-        SELECT
-            0 AS AssignmentId,
-            C.ClientId AS Id,
-            C.ClientName AS Name
-        FROM [Conn].[TBL_CLIENT_DETAILS_LIST] C
-        WHERE
-            @Active IS NULL
-            OR ISNULL(C.Active, 0) = @Active
-        ORDER BY C.ClientName;
-
-        RETURN;
-    END;
-
+    SET NOCOUNT ON;  
     -------------------------------------------------------
     -- NORMAL USERS
     -------------------------------------------------------

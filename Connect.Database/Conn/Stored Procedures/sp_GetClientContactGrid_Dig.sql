@@ -35,10 +35,6 @@ EXEC [Conn].[SP_GetClientContactGrid_Dig]
 Created By     : Karthikeyan
 Created Date   : 2026-12-14
 
-Modified By    : Sathish Kumar
-Modified Date  : 2026-12-17
-Modification   : View to Actions on grid
-
 Modified By    : Vasudevan M
 Modified Date  : 2026-12-18
 Modification   : Added Description field to contact records,
@@ -46,7 +42,7 @@ Modification   : Added Description field to contact records,
 ===============================================================================
 */
 
-CREATE PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
+CREATE   PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -180,14 +176,21 @@ BEGIN
     SELECT *
     FROM (VALUES
 
+        -- View: All roles
+        ('actions', 'Actions', 'button', 'viewContact',
+            NULL, NULL, NULL, 'pi pi-eye', NULL, NULL, NULL),
 
         -- Edit: Admin only
-        ('actions', 'Actions', 'button', 'editContact',
+        ('actions', 'Edit', 'button', 'editContact',
             NULL, 'AllowedRole', '500', 'pi pi-pencil', NULL, NULL, NULL),
 
         -- Delete: Admin only
         ('actions', 'Delete', 'button', 'deleteContact',
-            'danger', 'AllowedRole', '500', 'pi pi-trash', NULL, NULL, NULL)
+            'danger', 'AllowedRole', '500', 'pi pi-trash', NULL, NULL, NULL),
+        
+        -- Deactivate: Based on Active status
+        ('actions', 'Delete', 'button', 'deleteContact',
+            'danger', 'active', CAST(0 AS int), 'pi pi-trash', NULL, NULL, NULL)
 
     ) A
     (

@@ -32,11 +32,12 @@ Parameters     :
                  @SortDirection, @Page, @PageSize
 
 Result Sets    :
-                 1. Paginated records; Summary also appends the TOTAL row.
+                 1. Paginated records only (TOTAL excluded).
                  2. Total record count only (compatible with PagedResponseDto<T>).
                  3. Grid column configuration.
                  4. Processor hyperlink action for Summary only; Detail returns zero rows.
                  5. Empty grid filter result set (both modes).
+                  6. Separate TOTAL values for Summary or Detail.
 
 Notes          : @ReportType = 'Summary' returns employee-wise
                  attendance and productivity summaries.
@@ -44,11 +45,34 @@ Notes          : @ReportType = 'Summary' returns employee-wise
                  @ReportType = 'Detail' returns daily attendance
                  and productivity records for the selected employee.
 
-                 The TOTAL row uses UserID=0 and must not open a hyperlink.
+                 The separate TOTAL result uses UserID=0 and must not open a hyperlink.
                  Verify the legacy table schemas and client
                  assignment mapping before deployment.
 
--- Test execution scripts are provided after the procedure body.
+Sample Execution
+
+        --Summary Report
+        EXEC [PConn].[sp_Get_EmployeeMonitorProductionReport_Dig]
+            @ReportType = 'Summary',
+            @LoggedInUserId = 645,
+            @RoleId = '500',
+            @Month = 9,
+            @Year = 2026,
+            @ProcessorId = 645,
+            @Page = 1,
+            @PageSize = 50;
+
+        --Detail Report
+            EXEC [PConn].[sp_Get_EmployeeMonitorProductionReport_Dig]
+            @ReportType = 'Detail',
+            @LoggedInUserId = 645,
+            @RoleId = '500',
+            @EmployeeUserId = 645,
+            @Month = 9,
+            @Year = 2026,
+            @ProcessorId = 645,
+            @Page = 1,
+            @PageSize = 50;
 ===============================================================================
 */
 
@@ -198,7 +222,7 @@ BEGIN
         FROM #Attendance H
         GROUP BY H.UserID, YEAR(H.AttendanceDate), MONTH(H.AttendanceDate);
 
-        -- RESULT 1: paginated employees followed by the overall TOTAL row.
+        -- RESULT 1: paginated employees only; TOTAL is returned in Result 6.
         -- Preserve dynamic sorting and original page order with ROW_NUMBER.
         ;WITH OrderedSummary AS
         (
@@ -219,33 +243,11 @@ BEGIN
         )
         SELECT UserID, Name, EmployeeID, PracticeArea, ShiftType, Tenure, MonthYear,
                ProductivityPercent, TotalTime, OfficeTime
-        FROM
-        (
-            SELECT 0 AS IsTotal, RowNumber AS DisplayOrder,
-                   UserID, Name, EmployeeID, PracticeArea, ShiftType, Tenure,
-                   MonthYear, ProductivityPercent, TotalTime, OfficeTime
-            FROM OrderedSummary
-            WHERE RowNumber BETWEEN
-                  (CONVERT(BIGINT, @Page) - 1) * @PageSize + 1
-                  AND CONVERT(BIGINT, @Page) * @PageSize
-
-            UNION ALL
-
-            SELECT 1 AS IsTotal, CAST(9223372036854775807 AS BIGINT) AS DisplayOrder,
-                   0 AS UserID, CAST('TOTAL' AS NVARCHAR(500)) AS Name,
-                   CAST(NULL AS NVARCHAR(50)) AS EmployeeID,
-                   CAST(NULL AS NVARCHAR(300)) AS PracticeArea,
-                   CAST(NULL AS VARCHAR(50)) AS ShiftType,
-                   CAST(NULL AS DECIMAL(10,1)) AS Tenure,
-                   CAST(NULL AS VARCHAR(7)) AS MonthYear,
-                   CAST(CASE WHEN COALESCE(SUM(TotalTimeMinutes),0) > 0
-                        THEN 100.0 * COALESCE(SUM(OfficeTimeMinutes),0) / SUM(TotalTimeMinutes)
-                        ELSE 0 END AS DECIMAL(10,2)) AS ProductivityPercent,
-                   CAST(COALESCE(SUM(TotalTimeMinutes),0)/60.0 AS DECIMAL(18,2)) AS TotalTime,
-                   CAST(COALESCE(SUM(OfficeTimeMinutes),0)/60.0 AS DECIMAL(18,2)) AS OfficeTime
-            FROM #Attendance
-        ) R
-        ORDER BY IsTotal, DisplayOrder;
+        FROM OrderedSummary
+        WHERE RowNumber BETWEEN
+              (CONVERT(BIGINT, @Page) - 1) * @PageSize + 1
+              AND CONVERT(BIGINT, @Page) * @PageSize
+        ORDER BY RowNumber;
 
         -- RESULT 2: normal paginated record count; footer is NOT included.
         SELECT COUNT(1) AS TotalCount FROM #Summary;
@@ -275,7 +277,7 @@ BEGIN
     ELSE
     BEGIN
         
-    -- RESULT 1: Detail Records + Final TOTAL Row
+    -- RESULT 1: Detail Records
 
     SELECT
         UID,
@@ -310,7 +312,7 @@ BEGIN
     FROM #Details;
 
 
-    -- Return records + TOTAL at the end
+    -- RESULT 1: Paginated Detail records only; TOTAL is returned in Result 6.
     SELECT
         UID,
         UserID,
@@ -322,69 +324,11 @@ BEGIN
         CAST(ROUND(Productivity, 2) AS DECIMAL(18,2)) AS Productivity,
         CAST(ROUND(TotalTimeHours, 2) AS DECIMAL(18,2)) AS TotalTimeHours,
         CAST(ROUND(OfficeTimeHours, 2) AS DECIMAL(18,2)) AS OfficeTimeHours
-    FROM
-    (
-        -- Detail records
-        SELECT
-            0 AS IsTotal,
-            DisplayOrder,
-            UID,
-            UserID,
-            Name,
-            EmployeeID,
-            Tenure,
-            ShiftType,
-            [Date],
-            Productivity,
-            TotalTimeHours,
-            OfficeTimeHours
-        FROM #PagedDetails
-        WHERE DisplayOrder BETWEEN
-            ((CONVERT(BIGINT, @Page) - 1) * @PageSize + 1)
-            AND (CONVERT(BIGINT, @Page) * @PageSize)
-
-        UNION ALL
-
-        -- Final TOTAL row
-        SELECT
-            1 AS IsTotal,
-            CAST(9223372036854775807 AS BIGINT) AS DisplayOrder,
-            0 AS UID,
-            0 AS UserID,
-            'TOTAL' AS Name,
-            NULL AS EmployeeID,
-            NULL AS Tenure,
-            NULL AS ShiftType,
-            NULL AS [Date],
-
-
-        -- TOTAL Productivity - 2 decimal places
-        CAST(
-            ROUND(
-                CASE
-                    WHEN COALESCE(SUM(TotalTimeHours), 0) > 0
-                    THEN 100.0 * SUM(OfficeTimeHours)
-                         / SUM(TotalTimeHours)
-                    ELSE 0
-                END, 2
-            ) AS DECIMAL(18,2)
-        ) AS Productivity,
-
-        -- TOTAL Hours - 2 decimal places
-        CAST(
-            ROUND(COALESCE(SUM(TotalTimeHours), 0), 2)
-            AS DECIMAL(18,2)
-        ) AS TotalTimeHours,
-
-        -- Production Hours - 2 decimal places
-        CAST(
-            ROUND(COALESCE(SUM(OfficeTimeHours), 0), 2)
-            AS DECIMAL(18,2)
-        ) AS OfficeTimeHours
-
-        FROM #Details
-    ) AS Result
-    ORDER BY IsTotal, DisplayOrder;
+    FROM #PagedDetails
+    WHERE DisplayOrder BETWEEN
+        ((CONVERT(BIGINT, @Page) - 1) * @PageSize + 1)
+        AND (CONVERT(BIGINT, @Page) * @PageSize)
+    ORDER BY DisplayOrder;
 
     
     -- RESULT 2: Total Count (excluding TOTAL row)
@@ -440,4 +384,60 @@ BEGIN
         CAST(NULL AS BIT) AS IsRequired,
         CAST(NULL AS NVARCHAR(100)) AS DefaultValue
     WHERE 1 = 0;
+    
+    -- RESULT 6: Separate Grid Totals
+    IF @ReportType = 'Summary'
+    BEGIN
+        SELECT
+            'Total' AS Name,
+
+            CAST(
+                CASE
+                    WHEN COALESCE(SUM(TotalTimeMinutes), 0) > 0
+                    THEN 100.0 * COALESCE(SUM(OfficeTimeMinutes), 0)
+                         / SUM(TotalTimeMinutes)
+                    ELSE 0
+                END AS DECIMAL(10,2)
+            ) AS ProductivityPercent,
+
+            CAST(
+                COALESCE(SUM(TotalTimeMinutes), 0) / 60.0
+                AS DECIMAL(18,2)
+            ) AS TotalTime,
+
+            CAST(
+                COALESCE(SUM(OfficeTimeMinutes), 0) / 60.0
+                AS DECIMAL(18,2)
+            ) AS OfficeTime
+
+        FROM #Attendance;
+    END
+    ELSE
+    BEGIN
+        SELECT
+            'Total' AS Name,
+
+            CAST(
+                ROUND(
+                    CASE
+                        WHEN COALESCE(SUM(TotalTimeHours), 0) > 0
+                        THEN 100.0 * SUM(OfficeTimeHours)
+                             / SUM(TotalTimeHours)
+                        ELSE 0
+                    END, 2
+                ) AS DECIMAL(18,2)
+            ) AS Productivity,
+
+            CAST(
+                ROUND(COALESCE(SUM(TotalTimeHours), 0), 2)
+                AS DECIMAL(18,2)
+            ) AS TotalTimeHours,
+
+            CAST(
+                ROUND(COALESCE(SUM(OfficeTimeHours), 0), 2)
+                AS DECIMAL(18,2)
+            ) AS OfficeTimeHours
+
+        FROM #Details;
+    END;
 END;
