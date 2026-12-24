@@ -7,40 +7,23 @@
         Creates a Technical Skills submodule or renames an active submodule
         under its existing process and module.
 
-    Result Sets   :
-        None. Read @ResultVId OUTPUT after execution.
-
-    @VId          : 0 = create, positive = rename
-    @Training     : Submodule name, up to 100 NVARCHAR characters
-    @ProcessId    : Active process VId
-    @ModuleVId    : Active parent module VId
-    @ResultVId    : Saved submodule VId
-
-    Notes:
-        - ModuleId is generated separately from the parent module VId.
-        - The insert serializes allocation using update and range locks.
-        - Rename preserves assignments, hierarchy and course links.
-        - The API must authorize the operation before execution.
-
-    DECLARE @SavedId INT;
-    EXEC LHub.sp_SaveTechnicalSkillsSubmodule_Dig
-        @VId = 0, @Training = N'Sample submodule',
-        @ProcessId = 2, @ModuleVId = 5, @ResultVId = @SavedId OUTPUT;
+    Modified Date : 2026-12-24
+    Modification  :
+        Return the saved row and keep the optional output ID for existing callers.
+        Use integer arithmetic for ModuleId allocation.
 
     EXEC LHub.sp_SaveTechnicalSkillsSubmodule_Dig
-        @VId = @SavedId, @Training = N'Renamed sample submodule',
-        @ProcessId = 2, @ModuleVId = 5, @ResultVId = @SavedId OUTPUT;
-
-    Modified By    :
-    Modified Date  :
-    Modification   :
+        @VId = 0,
+        @ProcessId = 2,
+        @ModuleVId = 5,
+        @Training = N'Sample submodule';
 */
 CREATE PROCEDURE [LHub].[sp_SaveTechnicalSkillsSubmodule_Dig]
     @VId INT,
     @Training NVARCHAR(4000),
     @ProcessId INT,
     @ModuleVId INT,
-    @ResultVId INT OUTPUT
+    @ResultVId INT = NULL OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -48,13 +31,14 @@ BEGIN
     SET @ResultVId = NULL;
     SET @Training = TRIM(@Training);
 
+    -- STEP 1: Validate the request
     IF @VId IS NULL OR @VId < 0 OR ISNULL(@ProcessId,0) <= 0 OR ISNULL(@ModuleVId,0) <= 0
         THROW 51101, 'Invalid submodule or parent identifier.', 1;
     IF NULLIF(@Training,N'') IS NULL OR DATALENGTH(@Training) > 200
         THROW 51102, 'A submodule name of up to 100 characters is required.', 1;
 
     DECLARE @OwnTransaction BIT = CASE WHEN @@TRANCOUNT = 0 THEN 1 ELSE 0 END;
-    DECLARE @NextId BIGINT;
+    DECLARE @NextId INT;
 
     BEGIN TRY
         IF @OwnTransaction = 1
@@ -62,6 +46,7 @@ BEGIN
         ELSE
             SAVE TRANSACTION SubmoduleSave;
 
+        -- STEP 2: Check the active hierarchy
         IF NOT EXISTS
         (
             SELECT 1 FROM dbo.TBL_LMS_MenuLists_Master WITH (HOLDLOCK)
@@ -79,20 +64,18 @@ BEGIN
         )
             THROW 51104, 'Active module not found under the selected process.', 1;
 
+        -- STEP 3: Create or rename the submodule
         IF @VId = 0
         BEGIN
-            SELECT @NextId = ISNULL(CONVERT(BIGINT, MAX(ModuleId)),0) + 1
+            SELECT @NextId = ISNULL(MAX(ModuleId), 0) + 1
             FROM dbo.TBL_LMS_MenuLists_Master WITH (UPDLOCK, HOLDLOCK)
             WHERE ModuleId > 0;
-
-            IF @NextId > 2147483647
-                THROW 51105, 'No further ModuleId values are available.', 1;
 
             INSERT INTO dbo.TBL_LMS_MenuLists_Master
                 (Training, ProcessTraining, [Path], VideoId, VFlag, OrderId, ModuleId,
                  ParentId, GrandParentId, [Description], IsMail, Active, IsCompleted)
             VALUES
-                (@Training, @ProcessId, NULL, NULL, NULL, 0, CONVERT(INT,@NextId),
+                (@Training, @ProcessId, NULL, NULL, NULL, 0, @NextId,
                  @ModuleVId, @ProcessId, NULL, 1, 1, 0);
 
             SET @ResultVId = CONVERT(INT,SCOPE_IDENTITY());
@@ -112,6 +95,21 @@ BEGIN
         END;
 
         IF @OwnTransaction = 1 COMMIT TRANSACTION;
+
+        -- STEP 4: Return the saved submodule
+        SELECT
+            s.VId,
+            s.Training AS SubmoduleName,
+            s.ProcessTraining AS ProcessId,
+            p.Training AS ProcessName,
+            s.ParentId AS ModuleVId,
+            m.Training AS ModuleName,
+            s.ModuleId,
+            CASE WHEN s.Active = 0 THEN 0 ELSE 1 END AS Active
+        FROM dbo.TBL_LMS_MenuLists_Master AS s
+        INNER JOIN dbo.TBL_LMS_MenuLists_Master AS p ON p.VId = s.ProcessTraining
+        INNER JOIN dbo.TBL_LMS_MenuLists_Master AS m ON m.VId = s.ParentId
+        WHERE s.VId = @ResultVId;
     END TRY
     BEGIN CATCH
         IF @OwnTransaction = 1 AND XACT_STATE() <> 0 ROLLBACK TRANSACTION;

@@ -77,8 +77,7 @@ BEGIN
         THROW 51204, 'Invalid sort direction.', 1;
 
     DECLARE @Offset bigint = (CONVERT(bigint,@Page)-1)*@PageSize;
-    DECLARE @Pattern nvarchar(402) = NULLIF(TRIM(@Search),N'');
-    SET @Pattern = N'%' + REPLACE(REPLACE(REPLACE(REPLACE(@Pattern,N'~',N'~~'),N'%',N'~%'),N'_',N'~_'),N'[',N'~[') + N'%';
+    SET @Search = NULLIF(LTRIM(RTRIM(@Search)), N'');
 
     SELECT c.VId, ISNULL(c.Training,N'') AS Training, c.ProcessTraining AS ProcessId,
            ISNULL(p.Training,N'') AS ProcessName, h.ModuleVId, ISNULL(m.Training,N'') AS ModuleName,
@@ -101,10 +100,15 @@ BEGIN
       AND (@ProcessId IS NULL OR c.ProcessTraining=@ProcessId)
       AND (@ModuleVId IS NULL OR h.ModuleVId=@ModuleVId)
       AND (@SubmoduleVId IS NULL OR s.VId=@SubmoduleVId)
-      AND (@Pattern IS NULL OR c.Training LIKE @Pattern ESCAPE N'~'
-        OR c.VideoId LIKE @Pattern ESCAPE N'~' OR p.Training LIKE @Pattern ESCAPE N'~'
-        OR m.Training LIKE @Pattern ESCAPE N'~' OR s.Training LIKE @Pattern ESCAPE N'~'
-        OR CONVERT(nvarchar(12),c.VId) LIKE @Pattern ESCAPE N'~');
+      AND (
+          @Search IS NULL
+          OR c.Training LIKE N'%' + @Search + N'%'
+          OR c.VideoId LIKE N'%' + @Search + N'%'
+          OR p.Training LIKE N'%' + @Search + N'%'
+          OR m.Training LIKE N'%' + @Search + N'%'
+          OR s.Training LIKE N'%' + @Search + N'%'
+          OR CONVERT(nvarchar(12),c.VId) LIKE N'%' + @Search + N'%'
+      );
 
     -- 1. Page
     SELECT VId, Training, ProcessId, ProcessName, ModuleVId, ModuleName,

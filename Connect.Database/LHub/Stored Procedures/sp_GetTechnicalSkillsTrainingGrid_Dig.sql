@@ -39,8 +39,7 @@ BEGIN
         THROW 51005, 'Invalid sort direction.', 1;
 
     DECLARE @Offset bigint = (CONVERT(bigint,@Page)-1)*@PageSize;
-    DECLARE @Pattern nvarchar(402) = NULLIF(TRIM(@Search),N'');
-    SET @Pattern = N'%' + REPLACE(REPLACE(REPLACE(REPLACE(@Pattern,N'~',N'~~'),N'%',N'~%'),N'_',N'~_'),N'[',N'~[') + N'%';
+    SET @Search = NULLIF(LTRIM(RTRIM(@Search)), N'');
 
     -- Use the same hierarchy predicates as the two EF Core list methods.
     SELECT m.VId, ISNULL(m.Training,N'') AS Training, m.ProcessTraining,
@@ -55,8 +54,12 @@ BEGIN
         OR (@GridType='MODULE' AND m.ProcessTraining IS NOT NULL AND m.ModuleId=0
           AND (m.VFlag=0 OR m.VFlag IS NULL) AND (m.Path IS NULL OR m.Path<>N'')
           AND (@ProcessId IS NULL OR m.ProcessTraining=@ProcessId)))
-      AND (@Pattern IS NULL OR m.Training LIKE @Pattern ESCAPE N'~'
-           OR p.Training LIKE @Pattern ESCAPE N'~' OR CONVERT(nvarchar(12),m.VId) LIKE @Pattern ESCAPE N'~');
+      AND (
+          @Search IS NULL
+          OR m.Training LIKE N'%' + @Search + N'%'
+          OR p.Training LIKE N'%' + @Search + N'%'
+          OR CONVERT(nvarchar(12),m.VId) LIKE N'%' + @Search + N'%'
+      );
 
     -- 1. Dapper maps only the properties on the requested row DTO.
     -- Present nonzero as 1 only for this settings grid. No changes to stored statuses.
