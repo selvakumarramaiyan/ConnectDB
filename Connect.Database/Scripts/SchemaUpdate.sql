@@ -51,6 +51,7 @@ GO
 
 -- Move tables from dbo to PConn
 ALTER SCHEMA [PConn] TRANSFER [dbo].[TBL_Attendance_History];
+ALTER SCHEMA [PConn] TRANSFER [dbo].[TBL_Hours_Availability];
 GO
 
 -- Move stored procedures from dbo to PConn
