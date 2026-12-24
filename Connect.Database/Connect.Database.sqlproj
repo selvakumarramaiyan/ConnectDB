@@ -132,7 +132,6 @@
     <Build Include="dbo\Tables\TBL_LMS_MenuLists_Master.sql" />
     <Build Include="dbo\Tables\TBL_LMS_Mail_History.sql" />
     <Build Include="dbo\Tables\TBL_LastCourse_Status_Forreport.sql" />
-    <Build Include="dbo\Tables\TBL_Hours_Availability.sql" />
     <Build Include="dbo\Tables\TBL_FILE_ATTACH.sql" />
     <Build Include="dbo\Tables\TBL_EVerify_Ques_Ans_Users.sql" />
     <Build Include="dbo\Tables\TBL_EVerify_Ques_Ans_Master.sql" />
@@ -341,6 +340,8 @@
     <Build Include="Conn\Functions\SplitString_New.sql" />
     <Build Include="Conn\Stored Procedures\sp_Consolidated_Report_Dig.sql" />
     <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
+    <Build Include="PConn\Tables\TBL_Hours_Availability.sql" />
+    <Build Include="PConn\Stored Procedures\sp_Get_Hours_Availability_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_Consolidated_Report_In_SPLI.sql" />
   </ItemGroup>
   <ItemGroup>
