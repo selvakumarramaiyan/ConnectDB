@@ -136,7 +136,6 @@
     <Build Include="dbo\Tables\TBL_EVerify_Ques_Ans_Users.sql" />
     <Build Include="dbo\Tables\TBL_EVerify_Ques_Ans_Master.sql" />
     <Build Include="dbo\Tables\TBL_EE_Performance_Score.sql" />
-    <Build Include="dbo\Tables\Tbl_Deleted_Production.sql" />
     <Build Include="dbo\Tables\TBL_Dashboard1.sql" />
     <Build Include="dbo\Tables\TBL_Dashboard_Total_Time.sql" />
     <Build Include="dbo\Tables\TBL_Dashboard_Emp_Req_Process.sql" />
@@ -345,6 +344,9 @@
     <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
     <Build Include="PConn\Tables\TBL_Hours_Availability.sql" />
     <Build Include="PConn\Stored Procedures\sp_Get_Hours_Availability_Dig.sql" />
+    <Build Include="Conn\Tables\Tbl_Deleted_Production.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Get_Production_ProcessHierarchy_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Delete_Production_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
