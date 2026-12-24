@@ -4,7 +4,7 @@ Stored Procedure : [Conn].[sp_Delete_Production_Dig]
 Module           : Connect API - Production Management
 Created By       : Pragadeesh
 Created Date     : 2026-12-23
-Modified Date    : 2026-12-23
+Modified Date    : 2026-12-24
 
 Purpose:
     Performs a soft delete of an existing Production record
@@ -94,9 +94,14 @@ BEGIN
         -- STEP 3: Prevent repeated deletion
         IF ISNULL(@Active, 0) <> 1
         BEGIN
-            THROW 51003,
-                'Production record is already deleted.',
-                1;
+            ROLLBACK TRANSACTION;
+
+            SELECT
+                @ProductionId AS ProductionId,
+                CAST(0 AS BIT) AS CanDelete,
+                'Production record is already deleted.' AS Message;
+
+            RETURN;
         END;
 
         -- STEP 4: Manager current-month restriction
@@ -112,9 +117,14 @@ BEGIN
                        YEAR(GETDATE()), MONTH(GETDATE()), 1))
            )
         BEGIN
-            THROW 51004,
-                'Managers can delete only current-month records.',
-                1;
+            ROLLBACK TRANSACTION;
+
+            SELECT
+                @ProductionId AS ProductionId,
+                CAST(0 AS BIT) AS CanDelete,
+                'Managers can delete only current-month records.' AS Message;
+
+            RETURN;
         END;
 
         -- STEP 5: Retrieve Client Name
@@ -200,7 +210,10 @@ BEGIN
         COMMIT TRANSACTION;
 
         -- STEP 10: Return result
-        SELECT @ProductionId AS ProductionId;
+        SELECT
+    @ProductionId AS ProductionId,
+    CAST(1 AS BIT) AS CanDelete,
+    CAST(NULL AS NVARCHAR(250)) AS Message;
 
     END TRY
     BEGIN CATCH
