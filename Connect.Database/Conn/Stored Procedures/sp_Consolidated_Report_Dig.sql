@@ -74,6 +74,8 @@
                      by matching Task_Type with Sub_Process name.
                   9. SPLI Process is derived from the subprocess
                      ParentID = process PSID, and can be filtered.
+                 10. SPLI rows with blank Task_Type use the Process
+                     and SubProcess IDs.
 ===============================================================================
 */
 
@@ -335,7 +337,7 @@ BEGIN
             -- NORMAL: match by ID
             OR
             (
-                P.Client_ID <> 6
+                (P.Client_ID <> 6 OR NULLIF(LTRIM(RTRIM(P.Task_Type)), '') IS NULL)
                 AND EXISTS
                 (
                     SELECT 1
@@ -367,7 +369,7 @@ BEGIN
             -- NORMAL: match by ID
             OR
             (
-                P.Client_ID <> 6
+                (P.Client_ID <> 6 OR NULLIF(LTRIM(RTRIM(P.Task_Type)), '') IS NULL)
                 AND EXISTS
                 (
                     SELECT 1
@@ -537,13 +539,15 @@ BEGIN
         CONVERT(VARCHAR(10), P.Processed_date, 101) AS [Processed Date],
 
         CASE
-            WHEN P.Client_ID = 6 THEN SM.Process
+            WHEN P.Client_ID = 6 AND NULLIF(LTRIM(RTRIM(P.Task_Type)), '') IS NOT NULL
+            THEN SM.Process
             ELSE C1.Process
         END AS Process,
 
         -- SPLI Task_Type and Normal Sub_Process share this column
         CASE
-            WHEN P.Client_ID = 6 THEN P.Task_Type
+            WHEN P.Client_ID = 6 AND NULLIF(LTRIM(RTRIM(P.Task_Type)), '') IS NOT NULL
+            THEN P.Task_Type
             ELSE C2.Sub_Process
         END AS Subprocess,
 
