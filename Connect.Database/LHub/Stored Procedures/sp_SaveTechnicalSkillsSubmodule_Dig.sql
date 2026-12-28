@@ -33,14 +33,13 @@ BEGIN
 
     -- STEP 1: Validate the request
     IF @VId IS NULL OR @VId < 0 OR ISNULL(@ProcessId,0) <= 0 OR ISNULL(@ModuleVId,0) <= 0
-        THROW 51101, 'Invalid submodule or parent identifier.', 1;
+        RETURN;
     IF NULLIF(@Training,N'') IS NULL OR DATALENGTH(@Training) > 200
-        THROW 51102, 'A submodule name of up to 100 characters is required.', 1;
+        RETURN;
 
     DECLARE @OwnTransaction BIT = CASE WHEN @@TRANCOUNT = 0 THEN 1 ELSE 0 END;
     DECLARE @NextId INT;
 
-    BEGIN TRY
         IF @OwnTransaction = 1
             BEGIN TRANSACTION;
         ELSE
@@ -53,7 +52,14 @@ BEGIN
             WHERE VId = @ProcessId AND Active <> 0 AND ProcessTraining IS NULL
               AND ParentId IS NULL AND [Path] IS NULL
         )
-            THROW 51103, 'Active process not found.', 1;
+            BEGIN
+                IF @OwnTransaction = 1
+                    ROLLBACK TRANSACTION;
+                ELSE
+                    ROLLBACK TRANSACTION SubmoduleSave;
+
+                RETURN;
+            END;
 
         IF NOT EXISTS
         (
@@ -62,7 +68,14 @@ BEGIN
               AND ModuleId = 0 AND (VFlag IS NULL OR VFlag = 0)
               AND ([Path] IS NULL OR [Path] <> N'')
         )
-            THROW 51104, 'Active module not found under the selected process.', 1;
+            BEGIN
+                IF @OwnTransaction = 1
+                    ROLLBACK TRANSACTION;
+                ELSE
+                    ROLLBACK TRANSACTION SubmoduleSave;
+
+                RETURN;
+            END;
 
         -- STEP 3: Create or rename the submodule
         IF @VId = 0
@@ -89,7 +102,14 @@ BEGIN
               AND ProcessTraining = @ProcessId AND ParentId = @ModuleVId;
 
             IF @@ROWCOUNT = 0
-                THROW 51106, 'Active submodule not found under the selected parents.', 1;
+                BEGIN
+                    IF @OwnTransaction = 1
+                        ROLLBACK TRANSACTION;
+                    ELSE
+                        ROLLBACK TRANSACTION SubmoduleSave;
+
+                    RETURN;
+                END;
 
             SET @ResultVId = @VId;
         END;
@@ -110,11 +130,5 @@ BEGIN
         INNER JOIN dbo.TBL_LMS_MenuLists_Master AS p ON p.VId = s.ProcessTraining
         INNER JOIN dbo.TBL_LMS_MenuLists_Master AS m ON m.VId = s.ParentId
         WHERE s.VId = @ResultVId;
-    END TRY
-    BEGIN CATCH
-        IF @OwnTransaction = 1 AND XACT_STATE() <> 0 ROLLBACK TRANSACTION;
-        ELSE IF @OwnTransaction = 0 AND XACT_STATE() = 1 ROLLBACK TRANSACTION SubmoduleSave;
-        SET @ResultVId = NULL;
-        THROW;
-    END CATCH;
+    
 END;
