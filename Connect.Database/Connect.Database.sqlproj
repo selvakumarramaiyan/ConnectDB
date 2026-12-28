@@ -352,6 +352,8 @@
     <Build Include="Conn\Tables\Tbl_Deleted_Production.sql" />
     <Build Include="Conn\Stored Procedures\sp_Get_Production_ProcessHierarchy_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_Delete_Production_Dig.sql" />
+    <Build Include="PConn\Tables\TBL_Required_FTE_Monthly_Dig.sql" />
+    <Build Include="PConn\Stored Procedures\sp_GetRequiredFTE_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
