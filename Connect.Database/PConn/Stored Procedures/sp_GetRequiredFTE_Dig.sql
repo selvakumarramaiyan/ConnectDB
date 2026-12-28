@@ -15,6 +15,9 @@
      Task_Type blank   : Process / SubProcess IDs.
 
  Formula     : RequiredFTE = (TotalMinutes / 60) / AvailableHours
+ Created By   : Karthikeyan
+ Created Date : 2026-12-28
+ Modified     :
 
  Sample      : EXEC PConn.sp_GetRequiredFTE_Dig
                     @ClientID = 12, @Year = 2026;
