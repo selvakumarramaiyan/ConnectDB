@@ -349,6 +349,7 @@
     <Build Include="Conn\Functions\SplitString_New.sql" />
     <Build Include="Conn\Stored Procedures\sp_Consolidated_Report_Dig.sql" />
     <Build Include="PConn\Stored Procedures\sp_Get_EmployeeMonitorProductionReport_Dig.sql" />
+    <Build Include="LHub\Stored Procedures\sp_DeleteTechnicalSkillsHierarchy_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
