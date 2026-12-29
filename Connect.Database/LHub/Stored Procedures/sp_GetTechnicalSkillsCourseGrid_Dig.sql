@@ -146,8 +146,7 @@ BEGIN
         (4,'submoduleName','Submodule','text','SubmoduleName'),
         (5,'training','Course','text','Training'),
         (6,'videoId','Video ID','text','VideoId'),
-        (7,'orderId','Order','number','OrderId'),
-        (8,'active','Status code','number','Active')
+        (7,'active','Status code','number','Active')
     ) AS c(Seq,Field,Header,[Type],SortKey)
     ORDER BY Seq;
 
