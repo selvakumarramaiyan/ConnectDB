@@ -106,3 +106,30 @@ ALTER TABLE [Conn].TBL_Client_Contact
 ALTER COLUMN UpdatedDate DATETIME2(0);
 GO
 --------------------------------------------------
+---------------------------PRODUCTION_Utilization Index Added----------------------------
+/* STEP 1: covering index (run once, off-peak: it blocks writes while building) */
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+IF EXISTS (SELECT 1 FROM sys.indexes
+           WHERE name = 'IX_TBL_PRODUCTION_Utilization'
+             AND object_id = OBJECT_ID('Conn.TBL_PRODUCTION'))
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_TBL_PRODUCTION_Utilization
+    ON Conn.TBL_PRODUCTION (Processed_date)
+    INCLUDE (Active, Client_ID, Process, SubProcess, Processed_By,
+             QC_Createdby, Activity_ID, Process_Min_Decimal, QC_Time,
+             Task_Type, Process_time)
+    WITH (DROP_EXISTING = ON);
+END
+ELSE
+BEGIN
+    CREATE NONCLUSTERED INDEX IX_TBL_PRODUCTION_Utilization
+    ON Conn.TBL_PRODUCTION (Processed_date)
+    INCLUDE (Active, Client_ID, Process, SubProcess, Processed_By,
+             QC_Createdby, Activity_ID, Process_Min_Decimal, QC_Time,
+             Task_Type, Process_time);
+END
+GO
+-----------------------------------------------------------------------------------------

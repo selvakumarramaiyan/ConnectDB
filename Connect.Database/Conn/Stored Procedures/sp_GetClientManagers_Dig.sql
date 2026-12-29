@@ -1,4 +1,32 @@
-﻿CREATE   PROCEDURE [Conn].[sp_GetClientManagers_Dig]
+﻿/****************************************************************************************
+Procedure Name : Conn.sp_GetClientManagers_Dig
+Description    : Retrieves active Client Managers assigned to the specified Client.
+
+Parameters     :
+    @ClientID  : Client ID for which the assigned managers need to be retrieved.
+
+Business Rules :
+    1. Retrieves users with Role_Id = 505 (Manager).
+    2. Considers only users with Is_Manager = 'Yes'.
+    3. Includes only active users and active client assignments.
+    4. Supports multiple ClientIDs stored as comma-separated values.
+    5. Returns distinct managers assigned to the specified Client.
+
+Returns        :
+    UserId      - Manager User ID
+    FullName    - Manager Full Name
+    Username    - Manager Username
+
+Author         : Karthikeyan
+Created Date   : 24-Dec-2026
+Modified Date  : 24-Dec-2026
+
+-- Sample Execution
+EXEC [Conn].[sp_GetClientManagers_Dig]
+    @ClientID = 12;
+****************************************************************************************/
+
+CREATE   PROCEDURE [Conn].[sp_GetClientManagers_Dig]
 (
     @ClientID INT
 )
