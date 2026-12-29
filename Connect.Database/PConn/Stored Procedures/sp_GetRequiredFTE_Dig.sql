@@ -108,32 +108,12 @@ BEGIN
       AND ISNULL(C.Process, '') <> ''
       AND TRY_CONVERT(INT, C.CompiledID) IS NOT NULL;
 
-    ----------------------------------------------------------------
-    -- 4. SPLI Task Types (Client ID 6)
-    ----------------------------------------------------------------
-
-    CREATE TABLE #SPLITaskTypes
-    (
-        Sub_Process NVARCHAR(500) NOT NULL PRIMARY KEY
-    );
-
-    IF @ClientID = 6
-    BEGIN
-        INSERT INTO #SPLITaskTypes (Sub_Process)
-        SELECT DISTINCT
-            LTRIM(RTRIM(S.Sub_Process))
-        FROM Conn.TBL_CLIENT_COMPILED S
-        INNER JOIN Conn.TBL_CLIENT_COMPILED R
-            ON R.PSID = S.ParentID
-        INNER JOIN #ProcessList PL
-            ON PL.ProcessID =
-                TRY_CONVERT(INT, R.CompiledID)
-        WHERE S.Sub_Process IS NOT NULL
-          AND LTRIM(RTRIM(S.Sub_Process)) <> '';
-    END;
-
-    ----------------------------------------------------------------
-    -- 5. Calculate production only for required months
+      ----------------------------------------------------------------
+    -- 4-7. Calculate Required FTE
+    --
+    -- SPLI (6): per Task_Type, Process_Min_Decimal,
+    --           round each to 2 decimals, then add.
+    -- Others  : one total per month using Process_Min.
     ----------------------------------------------------------------
 
     CREATE TABLE #MonthlyCalculated
@@ -148,169 +128,77 @@ BEGIN
     (
         SELECT
             CM.MonthId,
-
-            SUM(
-                ISNULL(
-                    TRY_CONVERT(DECIMAL(18,2), P.Process_Min),
-                    0
-                )
-            ) AS TotalMinutes
-
+            K.TaskKey,
+            SUM(ISNULL(TRY_CONVERT(DECIMAL(18,2),
+                CASE WHEN @ClientID = 6
+                     THEN P.Process_Min_Decimal
+                     ELSE P.Process_Min
+                END), 0)) AS TotalMinutes
         FROM #MonthsToCalculate CM
-
         INNER JOIN Conn.TBL_PRODUCTION P
-            ON P.Processed_date >=
-                DATEFROMPARTS(@Year, CM.MonthId, 1)
-
+            ON P.Processed_date >= DATEFROMPARTS(@Year, CM.MonthId, 1)
            AND P.Processed_date <
-                DATEADD(
-                    MONTH,
-                    1,
-                    DATEFROMPARTS(@Year, CM.MonthId, 1)
-                )
-
+               DATEADD(MONTH, 1, DATEFROMPARTS(@Year, CM.MonthId, 1))
+        CROSS APPLY
+        (
+            SELECT CASE WHEN @ClientID = 6
+                        THEN CONVERT(NVARCHAR(500), P.Task_Type)
+                        ELSE N''
+                   END AS TaskKey
+        ) K
         WHERE P.Client_ID = @ClientID
           AND P.Active = 1
-
           AND
           (
-              ------------------------------------------------------
-              -- Normal clients
-              ------------------------------------------------------
+              (
+                  @ClientID = 6
+                  AND ISNULL(P.Task_Type, '') <> ''
+                  AND P.Process_time IS NOT NULL
+                  AND P.Process_time <> '00:00:00'
+              )
+              OR
               (
                   @ClientID <> 6
                   AND ISNULL(P.SubProcess, 0) <> 0
-
                   AND EXISTS
                   (
                       SELECT 1
                       FROM #ProcessList PL
-                      WHERE PL.ProcessID =
-                            TRY_CONVERT(INT, P.Process)
-                  )
-              )
-
-              OR
-
-              ------------------------------------------------------
-              -- SPLI: Task_Type present
-              ------------------------------------------------------
-              (
-                  @ClientID = 6
-
-                  AND NULLIF(
-                      LTRIM(RTRIM(P.Task_Type)), ''
-                  ) IS NOT NULL
-
-                  AND EXISTS
-                  (
-                      SELECT 1
-                      FROM #SPLITaskTypes T
-                      WHERE T.Sub_Process =
-                            LTRIM(RTRIM(P.Task_Type))
-                  )
-              )
-
-              OR
-
-              ------------------------------------------------------
-              -- SPLI: Task_Type blank
-              -- Use Process / SubProcess IDs
-              ------------------------------------------------------
-              (
-                  @ClientID = 6
-
-                  AND NULLIF(
-                      LTRIM(RTRIM(P.Task_Type)), ''
-                  ) IS NULL
-
-                  AND ISNULL(P.SubProcess, 0) <> 0
-
-                  AND EXISTS
-                  (
-                      SELECT 1
-                      FROM #ProcessList PL
-                      WHERE PL.ProcessID =
-                            TRY_CONVERT(INT, P.Process)
+                      WHERE PL.ProcessID = TRY_CONVERT(INT, P.Process)
                   )
               )
           )
-
-        GROUP BY CM.MonthId
+        GROUP BY CM.MonthId, K.TaskKey
     ),
-
-    ----------------------------------------------------------------
-    -- 6. Monthly available hours
-    ----------------------------------------------------------------
-
     Availability AS
     (
         SELECT
             H.MonthId,
-
-            MAX(
-                ISNULL(
-                    TRY_CONVERT(DECIMAL(18,2), H.HrsAvl),
-                    0
-                )
-            ) AS AvailableHours
-
+            MAX(ISNULL(TRY_CONVERT(DECIMAL(18,2), H.HrsAvl), 0))
+                AS AvailableHours
         FROM PConn.TBL_Hours_Availability H
-
-        INNER JOIN #MonthsToCalculate CM
-            ON CM.MonthId = H.MonthId
-
         WHERE H.ClientID = @ClientID
           AND H.[Year] = @Year
           AND H.Active = 1
-
         GROUP BY H.MonthId
     )
-
-    ----------------------------------------------------------------
-    -- 7. Calculate Required FTE
-    ----------------------------------------------------------------
-
     INSERT INTO #MonthlyCalculated
-    (
-        MonthId,
-        TotalMinutes,
-        AvailableHours,
-        RequiredFTE
-    )
+        (MonthId, TotalMinutes, AvailableHours, RequiredFTE)
     SELECT
         CM.MonthId,
-
-        CAST(
-            ISNULL(P.TotalMinutes, 0)
-            AS DECIMAL(18,2)
-        ),
-
-        CAST(
-            ISNULL(A.AvailableHours, 0)
-            AS DECIMAL(18,2)
-        ),
-
-        CAST(
-            CASE
-                WHEN ISNULL(A.AvailableHours, 0) > 0
-                THEN ROUND(
-                    (ISNULL(P.TotalMinutes, 0) / 60.0)
-                    / A.AvailableHours,
-                    2
-                )
-                ELSE 0
-            END
-            AS DECIMAL(18,2)
-        )
-
+        ISNULL(SUM(P.TotalMinutes), 0),
+        ISNULL(A.AvailableHours, 0),
+        ISNULL(SUM(
+            CASE WHEN A.AvailableHours > 0
+                 THEN ROUND(P.TotalMinutes / 60.0 / A.AvailableHours, 2)
+                 ELSE 0
+            END), 0)
     FROM #MonthsToCalculate CM
-
     LEFT JOIN Production P
         ON P.MonthId = CM.MonthId
-
     LEFT JOIN Availability A
-        ON A.MonthId = CM.MonthId;
+        ON A.MonthId = CM.MonthId
+    GROUP BY CM.MonthId, A.AvailableHours;
 
     ----------------------------------------------------------------
     -- 8. Save missing completed-month snapshots only
