@@ -1,4 +1,3 @@
-
 /*
 ===============================================================================
 Created By    : Vasudevan M
@@ -18,6 +17,7 @@ Features:
     6. Dynamic grid column configuration.
     7. View PDF, Edit and Delete actions.
     8. GlobalTable filter configuration.
+    9. Active status badge configuration.
 
 Table Used:
     LHub.Tbl_SoftSkills_Download_Info
@@ -31,20 +31,32 @@ Result Sets:
 
 Parameters:
     @Page          - Current page number.
-    @PageSize      - Records per page (1 to 100).
+    @PageSize      - Records per page (1 to 200).
     @Search        - Global search text.
     @SortBy        - Column to sort.
     @SortDirection - ASC or DESC.
     @Active        - 1 = Active, 0 = Inactive, NULL = All.
 
 Sample Executions:
+
+-- Active records only
 EXEC [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
     @Page = 1,
-    @PageSize = 10;
+    @PageSize = 50,
+    @Active = 1;
+
+-- Active and inactive records
+EXEC [LHub].[sp_GetSoftSkillsArchivesGrid_Dig]
+    @Page = 1,
+    @PageSize = 50,
+    @Active = NULL;
 
 Modified By   : Sathish Kumar
 Modified Date : 2026-12-17
-Modification  : View to Actions 
+Modification  : View to Actions
+
+Modified Date : 2026-12-24
+Modification  : Added Active column and status badge configuration.
 ===============================================================================
 */
 
@@ -115,7 +127,7 @@ BEGIN
         ) AS HasFile
     INTO #ArchiveDetails
     FROM [LHub].[Tbl_SoftSkills_Download_Info] A
-    WHERE (@Active IS NULL OR Active = @Active)
+    WHERE (@Active IS NULL OR A.Active = @Active)
       AND
       (
           @Search IS NULL
@@ -183,7 +195,8 @@ BEGIN
         (N'orderNo', N'Order', N'number', 1, N'OrderNo'),
         (N'createdDate', N'Created Date', N'date', 1, N'CreatedDate'),
         (N'createdBy', N'Created By', N'text', 1, N'CreatedBy'),
-        (N'hasFile', N'File Available', N'boolean', 1, N'HasFile')
+        (N'hasFile', N'File Available', N'boolean', 1, N'HasFile'),
+        (N'active', N'Active', N'number', 1, N'Active')
     ) C
     (
         Field,
@@ -193,7 +206,7 @@ BEGIN
         SortKey
     );
 
-    -- RESULT SET 4: GlobalTable actions
+   -- RESULT SET 4: GlobalTable actions
     SELECT
         FieldName,
         Label,
@@ -213,17 +226,20 @@ BEGIN
             CAST(N'hasFile' AS NVARCHAR(50)),
             CAST(N'false' AS NVARCHAR(50)),
             CAST(N'pi pi-eye' AS NVARCHAR(100)),
-            CAST(NULL AS NVARCHAR(100)),
+            CAST(NULL AS NVARCHAR(300)),
             CAST(NULL AS NVARCHAR(20)),
             CAST(NULL AS NVARCHAR(30))
         ),
         (
-            N'actions', N'Edit', N'button', N'editArchive',
-            NULL, NULL, NULL, N'pi pi-pencil', NULL, NULL, NULL
+            N'actions', N'Delete', N'button', N'deleteArchive',
+            N'danger', N'active', N'0', N'pi pi-trash',
+            NULL, NULL, NULL
         ),
         (
-            N'actions', N'Delete', N'button', N'deleteArchive',
-            N'danger', NULL, NULL, N'pi pi-trash', NULL, NULL, NULL
+            N'active', N'Style', N'badge', N'active',
+            NULL, NULL, NULL, NULL,
+            N'value == 1 ? "background-color:#dcfce7;color:#166534;padding:4px 8px;border-radius:6px;" : "background-color:#fee2e2;color:#991b1b;padding:4px 8px;border-radius:6px;"',
+            NULL, NULL
         )
     ) A
     (
