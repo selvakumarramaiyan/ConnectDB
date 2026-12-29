@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[Tbl_Deleted_Production] (
+﻿CREATE TABLE [Conn].[Tbl_Deleted_Production] (
     [Bid]          INT            IDENTITY (1, 1) NOT NULL,
     [ProdID]       INT            NULL,
     [ClientId]     NVARCHAR (500) NULL,
