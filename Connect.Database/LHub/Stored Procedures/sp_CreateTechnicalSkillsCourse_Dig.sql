@@ -46,12 +46,13 @@ CREATE PROCEDURE [LHub].[sp_CreateTechnicalSkillsCourse_Dig]
     @RoleId INT,
     @Training NVARCHAR(4000),
     @ProcessId INT,
-    @VideoId NVARCHAR(4000),
+    @VideoId NVARCHAR(4000) = NULL,
     @ResultVId INT OUTPUT,
     @ModuleVId INT = NULL,
     @SubmoduleVId INT = NULL,
     @Description NVARCHAR(MAX) = NULL,
-    @IsFirstVideo BIT = 0
+    @IsFirstVideo BIT = 0,
+    @IsVideo BIT = 1
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -61,15 +62,23 @@ BEGIN
     SET @VideoId = NULLIF(TRIM(@VideoId),N'');
     SET @Description = NULLIF(TRIM(@Description),N'');
 
+    -- Clear video-related fields for non-video entries.
+    IF @IsVideo = 0
+    BEGIN
+        SET @VideoId = NULL;
+        SET @Description = NULL;
+        SET @IsFirstVideo = 0;
+    END;
+
     IF NOT EXISTS (SELECT 1 FROM [Conn].[TBL_USERS_MASTERS]
         WHERE User_ID=@LoggedInUserId AND Active=1 AND Role_Id=@RoleId AND Role_Id IN (500,507))
         THROW 51300, 'Course management access required.', 1;
-    IF @Training IS NULL OR DATALENGTH(@Training)>200 OR @VideoId IS NULL OR DATALENGTH(@VideoId)>200
+    IF @Training IS NULL OR DATALENGTH(@Training) > 200 OR @IsVideo IS NULL OR (@IsVideo = 1 AND (@VideoId IS NULL OR DATALENGTH(@VideoId) > 200))
         THROW 51301, 'Course title and video ID are required and limited to 100 characters each.', 1;
     IF ISNULL(@ProcessId,0)<1 OR @ModuleVId<1 OR @SubmoduleVId<1
        OR (@SubmoduleVId IS NOT NULL AND @ModuleVId IS NULL) OR @IsFirstVideo IS NULL
         THROW 51302, 'Invalid course hierarchy or first-video selection.', 1;
-    IF @SubmoduleVId IS NOT NULL AND @Description IS NULL
+    IF @IsVideo = 1 AND @Description IS NULL
         THROW 51303, 'A description is required for a submodule video.', 1;
 
     DECLARE @OwnTransaction BIT = CASE WHEN @@TRANCOUNT=0 THEN 1 ELSE 0 END;
@@ -108,20 +117,64 @@ BEGIN
         IF @NextOrder>2147483647
             THROW 51307, 'Course order range exhausted.', 1;
 
+        -- Prevent multiple first videos under the same submodule.
+        IF @IsVideo = 1
+        AND @IsFirstVideo = 1
+        AND @SubmoduleVId IS NOT NULL
+        AND EXISTS
+        (
+            SELECT 1
+            FROM dbo.TBL_LMS_MenuLists_Master
+                    WITH (UPDLOCK, HOLDLOCK)
+            WHERE ParentId = @SubmoduleVId
+                AND ProcessTraining = @ProcessId
+                AND VFlag = 1
+                AND OrderId <> 0
+                AND [Path] IS NOT NULL
+                AND Active = 1
+        )
+        BEGIN
+            SET @ResultVId = -1;
+
+            IF @OwnTransaction = 1
+                ROLLBACK TRANSACTION;
+            ELSE
+                ROLLBACK TRANSACTION CreateTechnicalCourse;
+
+            RETURN;
+        END;
+
         INSERT INTO dbo.TBL_LMS_MenuLists_Master
             (Training,ProcessTraining,[Path],VideoId,VFlag,OrderId,ModuleId,ParentId,
              GrandParentId,[Description],IsMail,Active,IsCompleted)
         VALUES
-            (@Training,@ProcessId,@VideoPath,@VideoId,1,CONVERT(INT,@NextOrder),0,@ParentId,
-             ISNULL(@ModuleVId,0),@Description,0,@Status,1);
+        (
+            @Training,
+            @ProcessId,
+            CASE WHEN @IsVideo = 1 THEN @VideoPath ELSE NULL END,
+            @VideoId,
+            @IsVideo,
+            CASE WHEN @IsVideo = 1 THEN CONVERT(INT,@NextOrder) ELSE 0 END,
+            CASE WHEN @IsVideo = 1 THEN 0 ELSE NULL END,
+            @ParentId,
+            ISNULL(@ModuleVId,0),
+            @Description,
+            0,
+            @Status,
+            1
+        );
 
         SET @ResultVId=CONVERT(INT,SCOPE_IDENTITY());
+
+        IF @IsVideo = 1
+        BEGIN
         UPDATE dbo.TBL_LMS_MenuLists_Master
         SET [Path]=CONCAT(@VideoPath,@ResultVId)
         WHERE VId=@ResultVId;
         IF @@ROWCOUNT<>1 THROW 51308, 'Course path was not saved.', 1;
+        END;
 
-        IF @SubmoduleVId IS NOT NULL
+        IF @IsVideo = 1 AND @SubmoduleVId IS NOT NULL
         BEGIN
             DECLARE @AssignedAt DATETIME2(7) = SYSDATETIME();
 
