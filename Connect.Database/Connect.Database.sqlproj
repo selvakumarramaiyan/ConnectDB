@@ -224,7 +224,6 @@
     <Build Include="dbo\Stored Procedures\SP_Get_MenuList_Skill_Check.sql" />
     <Build Include="dbo\Stored Procedures\SP_Get_Client_Lists_ByUserId.sql" />
     <Build Include="dbo\Stored Procedures\sp_FILE_ATTACH.sql" />
-    <Build Include="dbo\Stored Procedures\SP_Client_Profile_Report.sql" />
     <Build Include="dbo\Stored Procedures\sp_CheckLoginCredinitals.sql" />
     <Build Include="dbo\Stored Procedures\sp_BulkUploadProduction_Dig.sql" />
     <Build Include="dbo\Stored Procedures\sp_Billing_Details.sql" />
@@ -354,6 +353,8 @@
     <Build Include="Conn\Stored Procedures\sp_Utilization_Report_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_MIS_Report_Dig.sql" />
     <Build Include="Conn\Stored Procedures\sp_GetEOBMonthlyReport_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_Client_Profile_Report_Dig.sql" />
+    <Build Include="Conn\Stored Procedures\sp_CAPALog_Report_Dig.sql" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Connect.PROD.publish.xml" />
