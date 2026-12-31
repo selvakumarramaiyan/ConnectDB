@@ -127,15 +127,19 @@ BEGIN
     ) AS c(Seq,Field,Header,[Type],SortKey)
     ORDER BY Seq;
 
-    -- 4. These are candidate actions only. Non-admin responses are limited to View by the service.
-    SELECT 'actions' AS FieldName, Label, 'button' AS [Type], Method, Variant, Icon,
-           CASE WHEN Seq>1 THEN 'active' END AS HideWhenField,
-           CASE WHEN Seq>1 THEN 0 END AS HideWhenEquals
+    -- 4. Grid actions and active status badge formatting.
+    -- Hide Edit and Delete actions for inactive records.
+    -- Non-admin action permissions are handled by the service.
+
+    SELECT FieldName, Label, [Type], Method, Variant, Icon, HideWhenField, HideWhenEquals, CssClass
     FROM (VALUES
-        (1,'View','viewRecord','default','pi pi-eye'),
-        (2,'Edit','editRecord','default','pi pi-pencil'),
-        (3,'Delete','deleteRecord','danger','pi pi-trash')
-    ) AS a(Seq,Label,Method,Variant,Icon)
+        (1,'actions','View','button','viewRecord','default','pi pi-eye',NULL,NULL,NULL),
+        (2,'actions','Edit','button','editRecord','default','pi pi-pencil','active',0,NULL),
+        (3,'actions','Delete','button','deleteRecord','danger','pi pi-trash','active',0,NULL),
+        (4,'active','Status','badge',NULL,'default',NULL,NULL,NULL,
+            'value == 1 ? "background-color:#dcfce7;color:#15803d;padding:4px 10px;border-radius:12px;font-weight:600;" : "background-color:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:12px;font-weight:600;"'
+        )
+    ) AS a (Seq, FieldName, Label, [Type], Method, Variant, Icon, HideWhenField, HideWhenEquals, CssClass)
     ORDER BY Seq;
 
     -- 5. Unchecked omits active. An explicit false is useful in Scalar.
