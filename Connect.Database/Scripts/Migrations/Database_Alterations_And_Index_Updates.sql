@@ -49,6 +49,14 @@ GO
 ALTER TABLE [Conn].[TBL_Activity_Master]
 ALTER COLUMN [UpdatedDate] DATETIME2(0);
 GO
+
+-- Add new column: ClientSPOC
+IF COL_LENGTH('Conn.TBL_Activity_Master', 'ClientSPOC') IS NULL
+BEGIN
+    ALTER TABLE [Conn].[TBL_Activity_Master]
+    ADD [ClientSPOC] INT NULL;
+END;
+GO
 -----------------------------------------------------
 
 -------------------[Conn].[TBL_MSA]---------------------

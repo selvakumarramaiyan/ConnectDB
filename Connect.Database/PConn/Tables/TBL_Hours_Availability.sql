@@ -1,4 +1,4 @@
-﻿CREATE TABLE [dbo].[TBL_Hours_Availability] (
+﻿CREATE TABLE [PConn].[TBL_Hours_Availability] (
     [HId]       INT           IDENTITY (1, 1) NOT NULL,
     [MonthId]   INT           NULL,
     [Month]     NVARCHAR (50) NULL,

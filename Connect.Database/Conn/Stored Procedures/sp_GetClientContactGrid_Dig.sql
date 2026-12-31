@@ -1,6 +1,6 @@
 ﻿/*
 ===============================================================================
-Procedure Name : [Conn].[SP_GetClientContactGrid_Dig]
+Procedure Name : [Conn].[sp_GetClientContactGrid_Dig]
 
 Description    : Retrieves Client Contact records for the Global Grid.
                  Supports pagination, searching, and dynamic sorting.
@@ -23,12 +23,12 @@ Result Sets    :
 
 Test Execution :
 
-EXEC [Conn].[SP_GetClientContactGrid_Dig]
+EXEC [Conn].[sp_GetClientContactGrid_Dig]
     @ClientId = 75,
     @Page = 1,
     @PageSize = 10;
 
-EXEC [Conn].[SP_GetClientContactGrid_Dig]
+EXEC [Conn].[sp_GetClientContactGrid_Dig]
     @ClientId = 75,
     @Active = 1;
 
@@ -39,10 +39,16 @@ Modified By    : Vasudevan M
 Modified Date  : 2026-12-18
 Modification   : Added Description field to contact records,
                  searching, sorting and grid column configuration.
+
+Modified By    : Vasudevan M
+Modified Date  : 2026-12-31
+Modification   : Improved sorting validation, pagination and
+                 grid metadata datatype consistency.
+                 Retained BIT datatype for Active parameter.
 ===============================================================================
 */
 
-CREATE   PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
+CREATE PROCEDURE [Conn].[sp_GetClientContactGrid_Dig]
 (
     @ClientId INT,
     @Page INT = 1,
@@ -58,22 +64,23 @@ BEGIN
 
     -- 1. Pagination
     SET @Page = CASE
-                    WHEN @Page < 1 THEN 1
+                    WHEN @Page IS NULL OR @Page < 1 THEN 1
                     ELSE @Page
                 END;
 
     SET @PageSize = CASE
-                        WHEN @PageSize < 1 THEN 10
+                        WHEN @PageSize IS NULL OR @PageSize < 1 THEN 10
                         WHEN @PageSize > 200 THEN 200
                         ELSE @PageSize
                     END;
 
     -- 2. Normalize parameters
     SET @Search = NULLIF(LTRIM(RTRIM(@Search)), '');
+    SET @SortBy = NULLIF(LTRIM(RTRIM(@SortBy)), '');
 
     SET @SortDirection =
         CASE
-            WHEN UPPER(@SortDirection) = 'DESC' THEN 'DESC'
+            WHEN UPPER(LTRIM(RTRIM(@SortDirection))) = 'DESC' THEN 'DESC'
             ELSE 'ASC'
         END;
 
@@ -87,13 +94,17 @@ BEGIN
         'EmailID',
         'Description',
         'CreatedDate',
+        'CreatedByName',
         'UpdatedDate'
     )
         SET @SortBy = 'ContactName';
 
     DECLARE @OrderBy NVARCHAR(200) =
         QUOTENAME(@SortBy) + ' ' + @SortDirection
-        + ', CCID ASC';
+        + CASE
+            WHEN @SortBy = 'CCID' THEN ''
+            ELSE ', CCID ASC'
+          END;
 
     DECLARE @SQL NVARCHAR(MAX);
 
@@ -129,7 +140,7 @@ BEGIN
                 OR Description   LIKE ''%'' + @Search + ''%''
               )
         ORDER BY ' + @OrderBy + N'
-        OFFSET (@Page - 1) * @PageSize ROWS
+        OFFSET (CAST(@Page AS BIGINT) - 1) * @PageSize ROWS
         FETCH NEXT @PageSize ROWS ONLY;
 
         -- Result 2: Total count
@@ -153,7 +164,7 @@ BEGIN
           @Search NVARCHAR(200),
           @Page INT,
           @PageSize INT,
-          @Active INT',
+          @Active BIT',
         @ClientId = @ClientId,
         @Search = @Search,
         @Page = @Page,
@@ -169,7 +180,7 @@ BEGIN
         ('emailID',       'Email',        'text', 1, 'EmailID'),
         ('description',   'Description',  'text', 1, 'Description'),
         ('createdDate',   'Created Date', 'date', 1, 'CreatedDate'),
-        ('CreatedByName', 'Created By',   'text', 1, 'CreatedDate')
+        ('createdByName', 'Created By',   'text', 1, 'CreatedByName')
     ) C(Field, Header, Type, Sortable, SortKey);
 
     -- 6. Result 4: Grid actions
@@ -187,10 +198,10 @@ BEGIN
         -- Delete: Admin only
         ('actions', 'Delete', 'button', 'deleteContact',
             'danger', 'AllowedRole', '500', 'pi pi-trash', NULL, NULL, NULL),
-        
+
         -- Deactivate: Based on Active status
         ('actions', 'Delete', 'button', 'deleteContact',
-            'danger', 'active', CAST(0 AS int), 'pi pi-trash', NULL, NULL, NULL)
+            'danger', 'active', '0', 'pi pi-trash', NULL, NULL, NULL)
 
     ) A
     (

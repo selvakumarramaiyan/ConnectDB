@@ -24,8 +24,11 @@
     [ClientSPOC_Two]   VARCHAR (500) NULL,
     [ClientSPOC_Three] VARCHAR (500) NULL,
     [TermDate]         DATETIME2 (0) NULL,
+    [ClientSPOC]       INT           NULL,
     CONSTRAINT [PK_TBL_Activity_Master] PRIMARY KEY CLUSTERED ([AId] ASC)
 );
+
+
 
 
 
