@@ -82,7 +82,15 @@ BEGIN
     SELECT c.VId, ISNULL(c.Training,N'') AS Training, c.ProcessTraining AS ProcessId,
            ISNULL(p.Training,N'') AS ProcessName, h.ModuleVId, ISNULL(m.Training,N'') AS ModuleName,
            s.VId AS SubmoduleVId, ISNULL(s.Training,N'') AS SubmoduleName,
-           c.VideoId, c.OrderId, c.Active
+           c.VideoId, c.OrderId,
+
+    -- Treat first and subsequent videos as active in the course grid.
+    -- Preserve the original database status for first-video validation.
+    CASE
+    WHEN c.Active = 0 THEN 0
+    ELSE 1
+    END AS Active
+
     INTO #Filtered
     FROM dbo.TBL_LMS_MenuLists_Master AS c
     LEFT JOIN dbo.TBL_LMS_MenuLists_Master AS p ON p.VId=c.ProcessTraining
@@ -146,18 +154,21 @@ BEGIN
         (4,'submoduleName','Submodule','text','SubmoduleName'),
         (5,'training','Course','text','Training'),
         (6,'videoId','Video ID','text','VideoId'),
-        (7,'active','Status code','number','Active')
+        (7,'active','Active','number','Active')
     ) AS c(Seq,Field,Header,[Type],SortKey)
     ORDER BY Seq;
 
-    -- 4. Legacy course page has no enabled edit action. Enforce permissions on write endpoints.
-    SELECT 'actions' AS FieldName, Label, 'button' AS [Type], Method, Variant, Icon,
-           CASE WHEN Seq>1 THEN 'active' END AS HideWhenField,
-           CASE WHEN Seq>1 THEN 0 END AS HideWhenEquals
+    -- 4. Grid actions and active status badge formatting.
+    -- Allow viewing all courses and hide Delete for inactive courses.
+
+    SELECT FieldName, Label, [Type], Method, Variant, Icon, HideWhenField, HideWhenEquals, CssClass
     FROM (VALUES
-        (1,'View','viewRecord','default','pi pi-eye'),
-        (3,'Delete','deleteRecord','danger','pi pi-trash')
-    ) AS a(Seq,Label,Method,Variant,Icon)
+        (1,'actions','View','button','viewRecord','default','pi pi-eye',NULL,NULL,NULL),
+        (2,'actions','Delete','button','deleteRecord','danger','pi pi-trash','active',0,NULL),
+        (3,'active','Status','badge',NULL,'default',NULL,NULL,NULL,
+            'value == 1 ? "background-color:#dcfce7;color:#15803d;padding:4px 10px;border-radius:12px;font-weight:600;" : "background-color:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:12px;font-weight:600;"'
+        )
+    ) AS a (Seq, FieldName, Label, [Type], Method, Variant, Icon, HideWhenField, HideWhenEquals, CssClass)
     ORDER BY Seq;
 
     -- 5. Unchecked omits active. An explicit false is useful in Scalar.
